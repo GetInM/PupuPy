@@ -1,0 +1,6 @@
+{
+  "name": "PupuPy - Interactive Coding School",
+  "description": "Learn HTML, CSS3, JavaScript, Python, and Digital Marketing progressively in the structured School of Pupu with interactive sandboxes, quizzes, and certificates.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

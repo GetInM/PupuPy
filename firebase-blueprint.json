@@ -1,0 +1,164 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile with role, XP, streaks, and preferences",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 256 },
+        "name": { "type": "string", "maxLength": 128 },
+        "role": { "type": "string", "enum": ["LEARNER", "ADMIN"] },
+        "xp": { "type": "number" },
+        "streakCount": { "type": "number" },
+        "preferredLocale": { "type": "string", "enum": ["en", "am", "ar"] },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "email", "role", "xp", "streakCount", "preferredLocale"]
+    },
+    "Track": {
+      "title": "Track",
+      "description": "Core curriculum track (HTML, CSS3, JavaScript, Python)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "slug": { "type": "string", "maxLength": 64 },
+        "title": { "type": "string", "maxLength": 128 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "order": { "type": "number" },
+        "isPublished": { "type": "boolean" }
+      },
+      "required": ["id", "slug", "title", "order", "isPublished"]
+    },
+    "Level": {
+      "title": "Level",
+      "description": "Level in track (Kindergarten, Elementary, etc.) with global path ordering",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "trackId": { "type": "string", "maxLength": 64 },
+        "slug": { "type": "string", "maxLength": 64 },
+        "title": { "type": "string", "maxLength": 128 },
+        "orderInTrack": { "type": "number" },
+        "globalOrder": { "type": "number" }
+      },
+      "required": ["id", "trackId", "slug", "title", "orderInTrack", "globalOrder"]
+    },
+    "LessonProgress": {
+      "title": "LessonProgress",
+      "description": "Learner progress on a specific lesson",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "lessonId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["NOT_STARTED", "IN_PROGRESS", "COMPLETED"] },
+        "completedAt": { "type": "string" },
+        "lastVisitedAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "lessonId", "status"]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Learner quiz attempt record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "quizId": { "type": "string", "maxLength": 128 },
+        "scorePercent": { "type": "number" },
+        "passed": { "type": "boolean" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "quizId", "scorePercent", "passed"]
+    },
+    "Subscription": {
+      "title": "Subscription",
+      "description": "PupuPy Plus premium pass subscription",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "plan": { "type": "string", "enum": ["MONTHLY", "YEARLY", "LIFETIME"] },
+        "status": { "type": "string", "enum": ["ACTIVE", "EXPIRED", "REVOKED"] },
+        "startsAt": { "type": "string" },
+        "expiresAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "plan", "status", "startsAt"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Payment transaction log",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "txRef": { "type": "string", "maxLength": 128 },
+        "telebirrTxId": { "type": "string", "maxLength": 128 },
+        "provider": { "type": "string", "enum": ["TELEBIRR", "CBE"] },
+        "plan": { "type": "string", "enum": ["MONTHLY", "YEARLY", "LIFETIME"] },
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "enum": ["ETB"] },
+        "status": { "type": "string", "enum": ["PENDING", "SUCCESS", "FAILED"] },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "txRef", "plan", "amount", "currency", "status"]
+    },
+    "IncomingReceipt": {
+      "title": "IncomingReceipt",
+      "description": "Uploaded CBE and Telebirr payment receipts audited by AI filter",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "payerName": { "type": "string", "maxLength": 128 },
+        "payerPhone": { "type": "string", "maxLength": 32 },
+        "payerEmail": { "type": "string", "maxLength": 256 },
+        "provider": { "type": "string", "enum": ["CBE", "TELEBIRR"] },
+        "plan": { "type": "string", "enum": ["MONTHLY", "YEARLY", "LIFETIME"] },
+        "amountETB": { "type": "number" },
+        "receiptFileName": { "type": "string", "maxLength": 256 },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "payerName", "payerPhone", "payerEmail", "provider", "plan", "amountETB", "status"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "User" },
+      "description": "User profile with role, XP, and streak info"
+    },
+    "/tracks/{trackId}": {
+      "schema": { "$ref": "Track" },
+      "description": "Curriculum tracks (HTML, CSS3, JavaScript, Python)"
+    },
+    "/levels/{levelId}": {
+      "schema": { "$ref": "Level" },
+      "description": "Progressive levels with global order and track hierarchy"
+    },
+    "/progress/{progressId}": {
+      "schema": { "$ref": "LessonProgress" },
+      "description": "Individual learner lesson completion and visit records"
+    },
+    "/quiz_attempts/{attemptId}": {
+      "schema": { "$ref": "QuizAttempt" },
+      "description": "Quiz submission attempts with pass/fail and scores"
+    },
+    "/subscriptions/{subscriptionId}": {
+      "schema": { "$ref": "Subscription" },
+      "description": "PupuPy Plus access subscriptions"
+    },
+    "/transactions/{transactionId}": {
+      "schema": { "$ref": "Transaction" },
+      "description": "Payment records for audit and receipt generation"
+    },
+    "/incoming_receipts/{receiptId}": {
+      "schema": { "$ref": "IncomingReceipt" },
+      "description": "Incoming CBE and Telebirr uploaded receipts with AI analysis"
+    }
+  }
+}
+

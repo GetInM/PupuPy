@@ -1,0 +1,181 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ------------------------------------------------------------------------
+    // Pillar 1: Global Safety Net (Default-Deny Catch-All)
+    // ------------------------------------------------------------------------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ------------------------------------------------------------------------
+    // Global Hardened Primitive Helpers
+    // ------------------------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == "abdulazizalemu0@gmail.com" ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // ------------------------------------------------------------------------
+    // Validation Blueprints
+    // ------------------------------------------------------------------------
+    function isValidUser(data) {
+      return data.keys().hasAll(['id', 'email', 'role', 'xp', 'streakCount', 'preferredLocale']) &&
+             data.keys().hasOnly(['id', 'email', 'name', 'image', 'role', 'xp', 'streakCount', 'lastActivityDate', 'preferredLocale', 'createdAt', 'updatedAt']) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.email is string && data.email.size() <= 256 &&
+             data.role in ['LEARNER', 'ADMIN'] &&
+             data.xp is int && data.xp >= 0 &&
+             data.streakCount is int && data.streakCount >= 0 &&
+             data.preferredLocale in ['en', 'am', 'ar'];
+    }
+
+    function isValidProgress(data) {
+      return data.keys().hasAll(['id', 'userId', 'lessonId', 'status']) &&
+             data.keys().hasOnly(['id', 'userId', 'lessonId', 'status', 'completedAt', 'lastVisitedAt']) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.userId is string && data.userId.size() <= 128 &&
+             data.lessonId is string && data.lessonId.size() <= 128 &&
+             data.status in ['NOT_STARTED', 'IN_PROGRESS', 'COMPLETED'];
+    }
+
+    function isValidQuizAttempt(data) {
+      return data.keys().hasAll(['id', 'userId', 'quizId', 'scorePercent', 'passed']) &&
+             data.keys().hasOnly(['id', 'userId', 'quizId', 'scorePercent', 'passed', 'answersJson', 'createdAt']) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.userId is string && data.userId.size() <= 128 &&
+             data.quizId is string && data.quizId.size() <= 128 &&
+             data.scorePercent is int && data.scorePercent >= 0 && data.scorePercent <= 100 &&
+             data.passed is bool;
+    }
+
+    // ------------------------------------------------------------------------
+    // Collection Match Blocks
+    // ------------------------------------------------------------------------
+
+    // Users collection: PII isolated to owner or admin
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (userId == request.auth.uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && userId == request.auth.uid && isValidUser(incoming()) && (
+        incoming().role == 'LEARNER' || (incoming().role == 'ADMIN' && request.auth.token.email == "abdulazizalemu0@gmail.com")
+      );
+      allow update: if isValidId(userId) && (
+        isAdmin() ||
+        (
+          userId == request.auth.uid &&
+          isValidUser(incoming()) &&
+          (incoming().role == existing().role || request.auth.token.email == "abdulazizalemu0@gmail.com") &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'image', 'xp', 'streakCount', 'lastActivityDate', 'preferredLocale', 'updatedAt'])
+        )
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Curriculum metadata: Public read, Admin write
+    match /tracks/{trackId} {
+      allow read: if isValidId(trackId);
+      allow write: if isValidId(trackId) && isAdmin();
+    }
+
+    match /levels/{levelId} {
+      allow read: if isValidId(levelId);
+      allow write: if isValidId(levelId) && isAdmin();
+    }
+
+    // Lesson Progress: Scoped strictly to owner
+    match /progress/{progressId} {
+      allow get: if isValidId(progressId) && (isAdmin() || (resource != null && resource.data.userId == request.auth.uid));
+      allow list: if isSignedIn() && (isAdmin() || (resource != null && resource.data.userId == request.auth.uid));
+      allow create: if isValidId(progressId) && isSignedIn() &&
+                      isValidProgress(incoming()) &&
+                      incoming().userId == request.auth.uid;
+      allow update: if isValidId(progressId) && isSignedIn() &&
+                      isValidProgress(incoming()) &&
+                      resource != null &&
+                      existing().userId == request.auth.uid &&
+                      incoming().userId == request.auth.uid &&
+                      incoming().diff(existing()).affectedKeys().hasOnly(['status', 'completedAt', 'lastVisitedAt']);
+      allow delete: if isAdmin() || (isSignedIn() && resource != null && existing().userId == request.auth.uid);
+    }
+
+    // Quiz Attempts: Scoped strictly to owner
+    match /quiz_attempts/{attemptId} {
+      allow get: if isValidId(attemptId) && (isAdmin() || (resource != null && resource.data.userId == request.auth.uid));
+      allow list: if isSignedIn() && (isAdmin() || (resource != null && resource.data.userId == request.auth.uid));
+      allow create: if isValidId(attemptId) && isSignedIn() &&
+                      isValidQuizAttempt(incoming()) &&
+                      incoming().userId == request.auth.uid;
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Subscriptions: Server/Admin write, Owner read
+    match /subscriptions/{subscriptionId} {
+      allow get: if isValidId(subscriptionId) && (subscriptionId == request.auth.uid || isAdmin() || (resource != null && resource.data.userId == request.auth.uid));
+      allow list: if isSignedIn() && (isAdmin() || (resource != null && resource.data.userId == request.auth.uid));
+      allow write: if isValidId(subscriptionId) && isAdmin();
+    }
+
+    // Transactions: Server/Admin write, Owner read
+    match /transactions/{transactionId} {
+      allow get: if isValidId(transactionId) && (isAdmin() || (resource != null && resource.data.userId == request.auth.uid));
+      allow list: if isSignedIn() && (isAdmin() || (resource != null && resource.data.userId == request.auth.uid));
+      allow write: if isValidId(transactionId) && isAdmin();
+    }
+
+    function isValidIncomingReceipt(data) {
+
+      return data.keys().hasAll(['id', 'userId', 'payerName', 'payerPhone', 'payerEmail', 'provider', 'plan', 'amountETB', 'status']) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.userId is string && data.userId.size() <= 128 &&
+             data.payerName is string && data.payerName.size() <= 128 &&
+             data.payerPhone is string && data.payerPhone.size() <= 32 &&
+             data.payerEmail is string && data.payerEmail.size() <= 256 &&
+             data.provider in ['CBE', 'TELEBIRR'] &&
+             data.plan in ['MONTHLY', 'YEARLY', 'LIFETIME'] &&
+             data.amountETB is number && data.amountETB > 0 &&
+             data.status in ['PENDING', 'APPROVED', 'REJECTED'];
+    }
+
+    // Incoming Receipts: Scoped to owner create/read, Admin full manage
+    match /incoming_receipts/{receiptId} {
+      allow get: if isValidId(receiptId) && (isAdmin() || (resource != null && resource.data.userId == request.auth.uid));
+      allow list: if isSignedIn() && (isAdmin() || (resource != null && resource.data.userId == request.auth.uid));
+      allow create: if isValidId(receiptId) && isSignedIn() &&
+                      isValidIncomingReceipt(incoming()) &&
+                      incoming().userId == request.auth.uid;
+      allow update: if isValidId(receiptId) && isAdmin();
+      allow delete: if isValidId(receiptId) && isAdmin();
+    }
+
+    // Test connection doc used at startup
+    match /test/connection {
+      allow read: if true;
+    }
+  }
+}
+

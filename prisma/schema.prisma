@@ -1,0 +1,391 @@
+// PupuPy Prisma Schema
+// Interactive Coding School (School of Pupu)
+// Milestone 1: Core Curriculum, User, Gamification, and Monetization Data Architecture
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  LEARNER
+  ADMIN
+}
+
+enum ProgressStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum ExerciseLanguage {
+  HTML_CSS
+  JAVASCRIPT
+  PYTHON
+}
+
+enum QuestionType {
+  SINGLE_CHOICE
+  MULTI_CHOICE
+  CODE_OUTPUT
+}
+
+enum PlanType {
+  MONTHLY
+  YEARLY
+  LIFETIME
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  EXPIRED
+  REVOKED
+}
+
+enum TransactionStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+// -------------------------------------------------------------
+// 1. Identity & NextAuth Compatible Models
+// -------------------------------------------------------------
+
+model User {
+  id              String       @id @default(cuid())
+  email           String       @unique
+  name            String?
+  passwordHash    String?
+  image           String?
+  role            Role         @default(LEARNER)
+  xp              Int          @default(0)
+  streakCount     Int          @default(0)
+  lastActivityDate DateTime?
+  preferredLocale String       @default("en") // "en" | "am"
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  accounts            Account[]
+  sessions            Session[]
+  lessonProgress      LessonProgress[]
+  quizAttempts        QuizAttempt[]
+  exerciseSubmissions ExerciseSubmission[]
+  badges              UserBadge[]
+  comments            Comment[]
+  subscriptions       Subscription[]
+  transactions        Transaction[]
+
+  @@map("users")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+// -------------------------------------------------------------
+// 2. Curriculum Hierarchy (Progressive School of Pupu)
+// -------------------------------------------------------------
+
+model Track {
+  id          String   @id @default(cuid())
+  slug        String   @unique // html, css3, javascript, python
+  title       String
+  titleAm     String?
+  description String   @db.Text
+  order       Int      // 1: HTML, 2: CSS3, 3: JS, 4: Python
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  levels Level[]
+
+  @@map("tracks")
+}
+
+model Level {
+  id           String   @id @default(cuid())
+  trackId      String
+  slug         String   // kindergarten, elementary, middle-school, high-school
+  title        String
+  titleAm      String?
+  description  String   @db.Text
+  orderInTrack Int      // 1..4 within Track
+  globalOrder  Int      @unique // 1..16 across full progressive path (FREE_LEVEL_LIMIT = 2)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  track    Track     @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  chapters Chapter[]
+  quizzes  Quiz[]
+
+  @@unique([trackId, orderInTrack])
+  @@map("levels")
+}
+
+model Chapter {
+  id        String   @id @default(cuid())
+  levelId   String
+  slug      String
+  title     String
+  titleAm   String?
+  summary   String   @db.Text
+  order     Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  level   Level    @relation(fields: [levelId], references: [id], onDelete: Cascade)
+  lessons Lesson[]
+  quizzes Quiz[]
+
+  @@unique([levelId, order])
+  @@map("chapters")
+}
+
+model Lesson {
+  id               String   @id @default(cuid())
+  chapterId        String
+  slug             String   @unique
+  title            String
+  titleAm          String?
+  summary          String   @db.Text
+  summaryAm        String?  @db.Text
+  mdxPath          String
+  order            Int
+  estimatedMinutes Int      @default(10)
+  xpReward         Int      @default(25)
+  isPublished      Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  chapter   Chapter          @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  progress  LessonProgress[]
+  exercises Exercise[]
+  comments  Comment[]
+
+  @@unique([chapterId, order])
+  @@map("lessons")
+}
+
+// -------------------------------------------------------------
+// 3. Progress, Quizzes & Interactive Exercises
+// -------------------------------------------------------------
+
+model LessonProgress {
+  id           String         @id @default(cuid())
+  userId       String
+  lessonId     String
+  status       ProgressStatus @default(NOT_STARTED)
+  completedAt  DateTime?
+  lastVisitedAt DateTime      @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@map("lesson_progress")
+}
+
+model Quiz {
+  id              String   @id @default(cuid())
+  chapterId       String?
+  levelId         String?
+  title           String
+  passMarkPercent Int      @default(70)
+  xpReward        Int      @default(50)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  chapter   Chapter?      @relation(fields: [chapterId], references: [id], onDelete: SetNull)
+  level     Level?        @relation(fields: [levelId], references: [id], onDelete: SetNull)
+  questions Question[]
+  attempts  QuizAttempt[]
+
+  @@map("quizzes")
+}
+
+model Question {
+  id                String       @id @default(cuid())
+  quizId            String
+  prompt            String       @db.Text
+  promptAm          String?      @db.Text
+  type              QuestionType @default(SINGLE_CHOICE)
+  optionsJson       String       @db.Text // serialized string array
+  correctAnswerJson String       @db.Text // serialized index or answer
+  explanation       String       @db.Text
+  order             Int
+
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@map("questions")
+}
+
+model QuizAttempt {
+  id           String   @id @default(cuid())
+  userId       String
+  quizId       String
+  scorePercent Int
+  passed       Boolean
+  answersJson  String   @db.Text
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@map("quiz_attempts")
+}
+
+model Exercise {
+  id           String           @id @default(cuid())
+  lessonId     String
+  language     ExerciseLanguage
+  title        String
+  instructions String           @db.Text
+  starterCode  String           @db.Text
+  solutionCode String           @db.Text
+  hint         String?          @db.Text
+  testsJson    String           @db.Text // Test assertions specs
+  xpReward     Int              @default(35)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  lesson      Lesson               @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  submissions ExerciseSubmission[]
+
+  @@map("exercises")
+}
+
+model ExerciseSubmission {
+  id         String   @id @default(cuid())
+  userId     String
+  exerciseId String
+  code       String   @db.Text
+  passed     Boolean
+  feedback   String?  @db.Text
+  createdAt  DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercise Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+
+  @@map("exercise_submissions")
+}
+
+// -------------------------------------------------------------
+// 4. Gamification (Badges & Streaks) & Comments
+// -------------------------------------------------------------
+
+model Badge {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  title         String
+  description   String
+  criteriaType  String   // LEVEL_COMPLETED, TRACK_COMPLETED, STREAK_7, XP_1000
+  criteriaValue Int      @default(1)
+  iconKey       String
+  createdAt     DateTime @default(now())
+
+  userBadges UserBadge[]
+
+  @@map("badges")
+}
+
+model UserBadge {
+  id        String   @id @default(cuid())
+  userId    String
+  badgeId   String
+  awardedAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badge Badge @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, badgeId])
+  @@map("user_badges")
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  lessonId  String
+  userId    String
+  parentId  String?
+  body      String   @db.Text
+  isDeleted Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  lesson  Lesson    @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  user    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parent  Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies Comment[] @relation("CommentReplies")
+
+  @@map("comments")
+}
+
+// -------------------------------------------------------------
+// 5. Monetization (PupuPy Plus & Telebirr Integration)
+// -------------------------------------------------------------
+
+model Subscription {
+  id               String             @id @default(cuid())
+  userId           String
+  plan             PlanType
+  status           SubscriptionStatus @default(ACTIVE)
+  startsAt         DateTime           @default(now())
+  expiresAt        DateTime?          // null for LIFETIME pass
+  grantedByAdminId String?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("subscriptions")
+}
+
+model Transaction {
+  id             String            @id @default(cuid())
+  userId         String
+  txRef          String            @unique // Unique merchant order number / outTradeNo
+  telebirrTxId   String?           // Telebirr transaction ID returned by Ethio telecom
+  provider       String            @default("TELEBIRR") // Telebirr ONLY
+  plan           PlanType
+  amount         Decimal           @db.Decimal(10, 2)
+  currency       String            @default("ETB") // Settled strictly in ETB
+  status         TransactionStatus @default(PENDING)
+  rawPayloadJson String?           @db.Text
+  verifiedAt     DateTime?
+  createdAt      DateTime          @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("transactions")
+}
