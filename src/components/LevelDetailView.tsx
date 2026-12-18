@@ -3,6 +3,8 @@ import { Track, Level, Chapter, LessonSummary } from '../types/schema';
 import { useProgress } from '../contexts/ProgressContext';
 import { useAuth } from '../contexts/AuthContext';
 import { UI_STRINGS, getLocalizedTrack, getLocalizedLevel } from '../i18n/translations';
+import { TrackIcon, LevelIcon, LevelTierBadgeIcon } from './CurriculumIcons';
+import { LevelActivityDeck } from './LevelActivityDeck';
 import {
   CollapsibleMap,
   isSectionExpanded,
@@ -63,13 +65,6 @@ export function LevelDetailView({
   const nextUncompletedLesson =
     allLessons.find((l) => !isLessonCompleted(l.id)) || allLessons[0];
 
-  const levelSecondaryLabel =
-    locale === 'ar'
-      ? level.title
-      : locale === 'am'
-      ? level.title
-      : level.titleAm;
-
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-20">
       {/* Top back navigation */}
@@ -116,23 +111,22 @@ export function LevelDetailView({
       <div className="p-6 md:p-8 bg-white dark:bg-[#111C30] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs mb-8 relative overflow-hidden">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
           <div className="max-w-2xl">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#1565C0] dark:text-[#42A5F5] uppercase tracking-wider mb-2">
+            <div className="flex items-center gap-2.5 text-xs font-bold text-[#1565C0] dark:text-[#42A5F5] uppercase tracking-wider mb-3">
+              <TrackIcon trackIdOrSlug={track.id} size="sm" />
               <span>{localizedTrack.title}</span>
               <span aria-hidden="true">·</span>
-              <span>
+              <span className="inline-flex items-center gap-1">
+                <LevelTierBadgeIcon orderInTrack={level.orderInTrack} />
                 {ts.levelLabel} {level.orderInTrack}
               </span>
-              {levelSecondaryLabel && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span>{levelSecondaryLabel}</span>
-                </>
-              )}
             </div>
-            <h1 className="font-heading text-3xl font-extrabold text-[#0B2A5B] dark:text-white tracking-tight mb-2">
-              {localizedLevel.title}
-            </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+            <div className="flex items-center gap-3 mb-2.5">
+              <LevelIcon levelId={level.id} orderInTrack={level.orderInTrack} size="lg" />
+              <h1 className="font-heading text-3xl sm:text-4xl font-black text-[#0B2A5B] dark:text-white tracking-tight leading-tight">
+                {localizedLevel.title}
+              </h1>
+            </div>
+            <p className="text-base text-slate-600 dark:text-slate-300 leading-[1.65] mb-4">
               {localizedLevel.description}
             </p>
 
@@ -183,6 +177,15 @@ export function LevelDetailView({
         </div>
       </div>
 
+      {/* Level Practice Flashcard Deck */}
+      <LevelActivityDeck
+        key={level.id}
+        levelId={level.id}
+        chapters={chapters}
+        isLocked={isLocked}
+        onUnlockRequest={onUnlockRequest}
+      />
+
       {/* Chapters & Lessons */}
       <div className="space-y-8">
         <div className="flex items-center justify-between">
@@ -216,10 +219,10 @@ export function LevelDetailView({
                 className="lg:hidden w-full flex items-start justify-between gap-3 text-start"
               >
                 <div className="min-w-0">
-                  <h3 dir="auto" className="font-heading text-base sm:text-lg font-bold text-[#0B2A5B] dark:text-white">
+                  <h3 dir="ltr" className="font-heading text-base sm:text-lg font-bold text-[#0B2A5B] dark:text-white">
                     {chap.title}
                   </h3>
-                  <p dir="auto" className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                  <p dir="ltr" className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                     {chap.summary}
                   </p>
                   <span className="inline-block text-[11px] font-semibold text-[#1565C0] dark:text-[#42A5F5] mt-1.5">
@@ -237,10 +240,10 @@ export function LevelDetailView({
 
               {/* Desktop Static Chapter Header (>= lg) */}
               <div className="hidden lg:block mb-4">
-                <h3 dir="auto" className="font-heading text-lg font-bold text-[#0B2A5B] dark:text-white">
+                <h3 dir="ltr" className="font-heading text-lg font-bold text-[#0B2A5B] dark:text-white">
                   {chap.title}
                 </h3>
-                <p dir="auto" className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                <p dir="ltr" className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                   {chap.summary}
                 </p>
               </div>
@@ -272,10 +275,10 @@ export function LevelDetailView({
                         </span>
 
                         <div>
-                          <h4 dir="auto" className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 group-hover:text-[#1565C0] dark:group-hover:text-[#42A5F5] transition-colors">
+                          <h4 dir="ltr" className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 group-hover:text-[#1565C0] dark:group-hover:text-[#42A5F5] transition-colors">
                             {les.title}
                           </h4>
-                          <p dir="auto" className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">
+                          <p dir="ltr" className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">
                             {les.summary}
                           </p>
                         </div>

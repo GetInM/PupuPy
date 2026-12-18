@@ -175,10 +175,34 @@ export interface TranslationDictionary {
     tocConcept: string;
     tocExample: string;
     tocTryIt: string;
+    tocActivity: string;
     tocTakeaways: string;
     tocQuiz: string;
     needHelp: string;
     needHelpBody: string;
+  };
+  activities: {
+    lessonBadge: string;
+    lessonTitle: string;
+    lessonPrompt: string;
+    moveUp: string;
+    moveDown: string;
+    checkOrder: string;
+    resetOrder: string;
+    solvedMessage: string;
+    tryAgainMessage: string;
+    levelHeading: string;
+    masteredLabel: string;
+    showAnswer: string;
+    hideAnswer: string;
+    markMastered: string;
+    masteredChip: string;
+    prevCard: string;
+    nextCard: string;
+    cardCounterOf: string;
+    openDeck: string;
+    closeDeck: string;
+    plusPreviewNote: string;
   };
   auth: {
     welcomeBack: string;
@@ -241,7 +265,7 @@ export const UI_STRINGS: Record<Locale, TranslationDictionary> = {
       schoolName: 'School of Pupu',
       progressiveCurriculum: 'Progressive Curriculum',
       levelsRangePrefix: 'Levels 1 to',
-      title: 'Master Web, Python & Digital Marketing, Step by Step.',
+      title: 'School of Pupu',
       subtitle:
         'Structured in bite-sized 5–10 minute lessons modeled on the proven multi-level school system. Progress from Beginner fundamentals to Master Class capstones with sandboxed live coding and growth labs.',
       freeTierLabel: 'Free Tier:',
@@ -253,7 +277,7 @@ export const UI_STRINGS: Record<Locale, TranslationDictionary> = {
       interactiveEngine: 'Interactive CodeMirror & Pyodide',
     },
     tracksSection: {
-      heading: 'Curriculum Tracks',
+      heading: 'Tracks',
       trackCounterPrefix: 'Track',
       trackBadgePrefix: 'Track 0',
       beginnerFreeBadge: 'Beginner Free',
@@ -273,8 +297,8 @@ export const UI_STRINGS: Record<Locale, TranslationDictionary> = {
     },
     promo: {
       badge: 'PupuPy Plus Membership',
-      headingPrefix: 'Unlock All',
-      headingSuffix: 'School Levels & Certifications',
+      headingPrefix: 'PupuPy',
+      headingSuffix: 'Plus',
       description:
         'Get unlimited access to HTML, CSS3, JavaScript, Python, and Digital Marketing tracks, interactive Pyodide Python sandboxes, downloadable PDF level certificates, and community reviews.',
       ctaPrefix: 'View Plus Passes from 499',
@@ -282,7 +306,7 @@ export const UI_STRINGS: Record<Locale, TranslationDictionary> = {
       footnote: 'Fixed-duration passes with manual renewal · No surprise charges',
     },
     tracksTab: {
-      title: 'The Progressive Learning Path',
+      title: 'Tracks',
       subtitle:
         'Every PupuPy learner progresses through a deliberate sequence of coding and growth disciplines to build real-world websites, applications, and digital campaigns.',
       trackPrefix: 'Track',
@@ -291,7 +315,7 @@ export const UI_STRINGS: Record<Locale, TranslationDictionary> = {
       explorePrefix: 'Explore',
     },
     pricingTab: {
-      title: 'Unlock the Full School of Pupu',
+      title: 'PupuPy Plus',
       subtitle:
         'Start learning for free on every Beginner level. Upgrade with a fixed-duration Telebirr pass whenever you are ready for Intermediate, Advanced, and Master Class levels.',
       etbLabel: 'Ethiopian Birr (ETB)',
@@ -306,9 +330,9 @@ export const UI_STRINGS: Record<Locale, TranslationDictionary> = {
       lifetimeTitle: 'Lifetime Mastery',
       lifetimeDesc: 'Pay once and learn forever with no renewals.',
       oneTime: '/ one-time',
-      payTelebirr: 'Upload CBE / Telebirr Receipt (499 ETB)',
-      unlockPlusTelebirr: 'Unlock with CBE / Telebirr Receipt (2,499 ETB)',
-      getLifetimeTelebirr: 'Get Lifetime via CBE / Telebirr Receipt (4,999 ETB)',
+      payTelebirr: 'Pay',
+      unlockPlusTelebirr: 'Upgrade',
+      getLifetimeTelebirr: 'Pay',
       footerNote:
         'We accept valid Commercial Bank of Ethiopia (CBE) and Telebirr (Ethio telecom) payment receipts alongside Payer Full name, Phone number, and Email. Incoming receipts are authenticated instantly by our Gemini AI Fake Receipt Filter.',
       featureAllUnlockedPrefix: 'All',
@@ -321,13 +345,13 @@ export const UI_STRINGS: Record<Locale, TranslationDictionary> = {
       featureEarlyAccess: 'Early access to new curriculum labs',
     },
     communityTab: {
-      title: 'PupuPy Learner Community',
+      title: 'Community',
       subtitle:
         'Ask questions, share code snippets, and help fellow Ethiopian and global learners succeed.',
       replies: 'replies',
     },
     paywall: {
-      title: 'PupuPy Plus Required',
+      title: 'PupuPy Plus',
       targetPrefix: '',
       targetBody:
         "is a PupuPy Plus level. Free tier includes every track's Beginner level. Upgrade to PupuPy Plus to unlock Intermediate, Advanced, and Master Class levels.",
@@ -384,14 +408,38 @@ export const UI_STRINGS: Record<Locale, TranslationDictionary> = {
       tocConcept: '2. Core Concept',
       tocExample: '3. Code in Action',
       tocTryIt: '4. Try It Yourself',
-      tocTakeaways: '5. Key Takeaways',
-      tocQuiz: '6. Concept Check',
+      tocActivity: '5. Order Activity',
+      tocTakeaways: '6. Key Takeaways',
+      tocQuiz: '7. Concept Check',
       needHelp: 'Need Help?',
       needHelpBody: 'Stuck on a concept? Check the community tab for discussions.',
     },
+    activities: {
+      lessonBadge: 'Interactive Activity',
+      lessonTitle: 'Sequence Builder',
+      lessonPrompt: 'Arrange these key engineering steps into their logical workflow order.',
+      moveUp: 'Move up',
+      moveDown: 'Move down',
+      checkOrder: 'Check Order',
+      resetOrder: 'Reset',
+      solvedMessage: 'Sequence verified! Workflow order is spot on.',
+      tryAgainMessage: 'Not quite in order yet — adjust the steps and try again.',
+      levelHeading: 'Practice Deck',
+      masteredLabel: 'mastered',
+      showAnswer: 'Reveal Answer',
+      hideAnswer: 'Hide Answer',
+      markMastered: 'Mark Got It',
+      masteredChip: 'Mastered',
+      prevCard: 'Prev',
+      nextCard: 'Next',
+      cardCounterOf: 'of',
+      openDeck: 'Open Deck',
+      closeDeck: 'Hide Deck',
+      plusPreviewNote: 'Upgrade to Plus to practice every card in this level.',
+    },
     auth: {
-      welcomeBack: 'Welcome Back to PupuPy',
-      joinSchool: 'Join the School of Pupu',
+      welcomeBack: 'Sign In',
+      joinSchool: 'Sign Up',
       signInSub: 'Log in to sync your coding streak, XP, and lesson progress.',
       signUpSub: 'Start your progressive coding path from Beginner to Master Class.',
       signInTab: 'Sign In',
@@ -449,7 +497,7 @@ export const UI_STRINGS: Record<Locale, TranslationDictionary> = {
       schoolName: 'የፑፑ ትምህርት ቤት',
       progressiveCurriculum: 'ደረጃ በደረጃ ስርዓተ-ትምህርት',
       levelsRangePrefix: 'ደረጃ 1 እስከ',
-      title: 'ዌብ፣ ፓይተን እና ዲጂታል ማርኬቲንግን ደረጃ በደረጃ ይማሩ።',
+      title: 'የፑፑ ትምህርት ቤት',
       subtitle:
         'በተሳካ የባለብዙ-ደረጃ ትምህርት ቤት ሞዴል የተዘጋጁ ከ5–10 ደቂቃ የሚወስዱ አጫጭር ትምህርቶች። ከጀማሪ መሰረታዊ ዕውቀት እስከ ማስተር ክላስ ፕሮጀክቶች በቀጥታ የኮድ መሞከሪያ ይማሩ።',
       freeTierLabel: 'ነጻ ደረጃ:',
@@ -461,7 +509,7 @@ export const UI_STRINGS: Record<Locale, TranslationDictionary> = {
       interactiveEngine: 'ቀጥታ CodeMirror እና Pyodide',
     },
     tracksSection: {
-      heading: 'የትምህርት መስመሮች',
+      heading: 'ትምህርቶች',
       trackCounterPrefix: 'መስመር',
       trackBadgePrefix: 'መስመር 0',
       beginnerFreeBadge: 'ጀማሪ በነጻ',
@@ -481,8 +529,8 @@ export const UI_STRINGS: Record<Locale, TranslationDictionary> = {
     },
     promo: {
       badge: 'የፑፑፓይ ፕላስ አባልነት',
-      headingPrefix: 'ሁሉንም',
-      headingSuffix: 'ደረጃዎች እና ሰርተፊኬቶች ይክፈቱ',
+      headingPrefix: 'ፑፑፓይ',
+      headingSuffix: 'ፕላስ',
       description:
         'የHTML፣ CSS3፣ JavaScript፣ Python እና Digital Marketing ትምህርቶችን፣ የPyodide ፓይተን መሞከሪያን፣ የሚወርዱ PDF ሰርተፊኬቶችን እና የማህበረሰብ ድጋፍን ያግኙ።',
       ctaPrefix: 'ፕላስ ፓሶችን ከ499',
@@ -490,7 +538,7 @@ export const UI_STRINGS: Record<Locale, TranslationDictionary> = {
       footnote: 'በቋሚ ጊዜ የሚታደስ አባልነት · ምንም ድብቅ ክፍያ የለም',
     },
     tracksTab: {
-      title: 'ደረጃ በደረጃ የትምህርት ጉዞ',
+      title: 'ትምህርቶች',
       subtitle:
         'እያንዳንዱ የፑፑፓይ ተማሪ እውነተኛ ድረገጾችን፣ አፕሊኬሽኖችን እና ዲጂታል ዘመቻዎችን ለመገንባት በተቀናጀ ቅደም ተከተል ይማራል።',
       trackPrefix: 'መስመር',
@@ -499,7 +547,7 @@ export const UI_STRINGS: Record<Locale, TranslationDictionary> = {
       explorePrefix: 'ይመልከቱ',
     },
     pricingTab: {
-      title: 'ሙሉውን የፑፑ ትምህርት ቤት ይክፈቱ',
+      title: 'ፑፑፓይ ፕላስ',
       subtitle:
         'በእያንዳንዱ የጀማሪ ደረጃ በነጻ መማር ይጀምሩ። ለመካከለኛ፣ ከፍተኛ እና ማስተር ክላስ ደረጃዎች ዝግጁ ሲሆኑ በቴሌብር የፕላስ ፓስ ያሻሽሉ።',
       etbLabel: 'የኢትዮጵያ ብር (ETB)',
@@ -514,9 +562,9 @@ export const UI_STRINGS: Record<Locale, TranslationDictionary> = {
       lifetimeTitle: 'የዕድሜ ልክ ባለቤትነት',
       lifetimeDesc: 'አንድ ጊዜ ብቻ ከፍለው ያለምንም እድሳት ለዘላለም ይማሩ።',
       oneTime: '/ አንድ ጊዜ ክፍያ',
-      payTelebirr: 'የ CBE ወይም ቴሌብር ደረሰኝ አስገባ (499 ብር)',
-      unlockPlusTelebirr: 'በ CBE ወይም ቴሌብር ደረሰኝ ፕላስ ክፈት (2,499 ብር)',
-      getLifetimeTelebirr: 'የዕድሜ ልክ ፓስ በ CBE ወይም ቴሌብር (4,999 ብር)',
+      payTelebirr: 'ክፍያ',
+      unlockPlusTelebirr: 'አሻሽል',
+      getLifetimeTelebirr: 'ክፍያ',
       footerNote:
         'ትክክለኛ የኢትዮጵያ ንግድ ባንክ (CBE) እና የቴሌብር ደረሰኞችን ከከፋዩ ሙሉ ስም፣ ስልክ ቁጥር እና ኢሜይል ጋር እንቀበላለን። የሐሰተኛ ደረሰኝ ማጣሪያ AI ስርዓት ፈትሾ ያረጋግጣል።',
       featureAllUnlockedPrefix: 'ሁሉም',
@@ -529,12 +577,12 @@ export const UI_STRINGS: Record<Locale, TranslationDictionary> = {
       featureEarlyAccess: 'ለአዳዲስ የትምህርት ላቦች ቀዳሚ መዳረሻ',
     },
     communityTab: {
-      title: 'የፑፑፓይ ተማሪዎች ማህበረሰብ',
+      title: 'ማህበረሰብ',
       subtitle: 'ጥያቄዎችን ይጠይቁ፣ ኮዶችን ያጋሩ እና ከሌሎች ተማሪዎች ጋር ይተጋገዙ።',
       replies: 'መልሶች',
     },
     paywall: {
-      title: 'ፑፑፓይ ፕላስ ያስፈልጋል',
+      title: 'ፑፑፓይ ፕላስ',
       targetPrefix: '',
       targetBody:
         'የፑፑፓይ ፕላስ ደረጃ ነው። ነጻው አገልግሎት የእያንዳንዱን ትምህርት ጀማሪ ደረጃ ያካትታል። መካከለኛ፣ ከፍተኛ እና ማስተር ክላስ ደረጃዎችን ለመክፈት ወደ ፕላስ ያሳድጉ።',
@@ -591,14 +639,38 @@ export const UI_STRINGS: Record<Locale, TranslationDictionary> = {
       tocConcept: '2. ዋና ጽንሰ-ሀሳብ',
       tocExample: '3. ኮድ በተግባር',
       tocTryIt: '4. ራስዎ ይሞክሩት',
-      tocTakeaways: '5. ቁልፍ ነጥቦች',
-      tocQuiz: '6. የጽንሰ-ሀሳብ ፈተና',
+      tocActivity: '5. ተግባራዊ ቅደም-ተከተል',
+      tocTakeaways: '6. ቁልፍ ነጥቦች',
+      tocQuiz: '7. የጽንሰ-ሀሳብ ፈተና',
       needHelp: 'እርዳታ ይፈልጋሉ?',
       needHelpBody: 'አንድ ሀሳብ ላይ ከተቸገሩ የማህበረሰብ ክፍሉን ይመልከቱ።',
     },
+    activities: {
+      lessonBadge: 'ተግባራዊ ልምምድ',
+      lessonTitle: 'የቅደም-ተከተል ልምምድ',
+      lessonPrompt: 'እነዚህን ቁልፍ ነጥቦች በትክክለኛ የስራ ቅደም ተከተል ያስቀምጡ።',
+      moveUp: 'ወደ ላይ ውሰድ',
+      moveDown: 'ወደ ታች ውሰድ',
+      checkOrder: 'ቅደም ተከተል አረጋግጥ',
+      resetOrder: 'እንደገና ጀምር',
+      solvedMessage: 'ትክክል ነው! ቅደም ተከተሉ በሚገባ ተስተካክሏል።',
+      tryAgainMessage: 'ገና ትክክለኛ ቅደም ተከተል አይደለም — ነጥቦቹን አስተካክለው ይሞክሩ።',
+      levelHeading: 'የልምምድ ካርዶች',
+      masteredLabel: 'ተችለዋል',
+      showAnswer: 'መልስ አሳይ',
+      hideAnswer: 'መልስ ደብቅ',
+      markMastered: 'ገብቶኛል',
+      masteredChip: 'ተችሏል',
+      prevCard: 'ቀዳሚ',
+      nextCard: 'ቀጣይ',
+      cardCounterOf: 'ከ',
+      openDeck: 'ካርዶችን ክፈት',
+      closeDeck: 'ካርዶችን ደብቅ',
+      plusPreviewNote: 'በዚህ ደረጃ ያሉትን ሁሉንም ካርዶች ለመለማመድ ወደ ፕላስ ያሳድጉ።',
+    },
     auth: {
-      welcomeBack: 'ወደ ፑፑፓይ እንኳን በደህና ተመለሱ',
-      joinSchool: 'የፑፑ ትምህርት ቤትን ይቀላቀሉ',
+      welcomeBack: 'ግባ',
+      joinSchool: 'ተመዝገብ',
       signInSub: 'የትምህርት ሂደትዎን እና XPዎን ለማስቀመጥ ይግቡ።',
       signUpSub: 'ከጀማሪ እስከ ማስተር ክላስ የሚዘልቀውን የኮዲንግ ጉዞዎን ይጀምሩ።',
       signInTab: 'ግባ',
@@ -656,7 +728,7 @@ export const UI_STRINGS: Record<Locale, TranslationDictionary> = {
       schoolName: 'مدرسة بوبو',
       progressiveCurriculum: 'منهج تدريجي متكامل',
       levelsRangePrefix: 'المستويات 1 إلى',
-      title: 'أتقن الويب، بايثون والتسويق الرقمي خطوة بخطوة.',
+      title: 'مدرسة بوبو',
       subtitle:
         'دروس مركّزة من 5 إلى 10 دقائق مصممة وفق نظام تعليمي متدرج. تقدّم من أساسيات المبتدئين إلى مشاريع الماستر كلاس مع محرر كود تفاعلي ومختبرات نمو عملية.',
       freeTierLabel: 'الباقة المجانية:',
@@ -668,7 +740,7 @@ export const UI_STRINGS: Record<Locale, TranslationDictionary> = {
       interactiveEngine: 'محرر CodeMirror و Pyodide التفاعلي',
     },
     tracksSection: {
-      heading: 'المسارات التعليمية',
+      heading: 'المسارات',
       trackCounterPrefix: 'المسار',
       trackBadgePrefix: 'المسار 0',
       beginnerFreeBadge: 'المبتدئ مجاناً',
@@ -688,8 +760,8 @@ export const UI_STRINGS: Record<Locale, TranslationDictionary> = {
     },
     promo: {
       badge: 'عضوية بوبو باي بلس',
-      headingPrefix: 'افتح جميع',
-      headingSuffix: 'المستويات والشهادات الدراسية',
+      headingPrefix: 'بوبو باي',
+      headingSuffix: 'بلس',
       description:
         'احصل على وصول غير محدود لمسارات HTML وCSS3 وJavaScript وPython والتسويق الرقمي، مع محرر Pyodide وشهادات PDF قابلة للتحميل ومراجعات المجتمع.',
       ctaPrefix: 'استعرض باقات بلس ابتداءً من 499',
@@ -697,7 +769,7 @@ export const UI_STRINGS: Record<Locale, TranslationDictionary> = {
       footnote: 'باقات محددة المدة بتجديد يدوي · بدون رسوم مفاجئة',
     },
     tracksTab: {
-      title: 'مسار التعلم التدريجي',
+      title: 'المسارات',
       subtitle:
         'يتقدم كل متعلم في بوبو باي عبر تسلسل مدروس من تخصصات البرمجة والنمو الرقمي لبناء مواقع وتطبيقات وحملات تسويقية حقيقية.',
       trackPrefix: 'المسار',
@@ -706,7 +778,7 @@ export const UI_STRINGS: Record<Locale, TranslationDictionary> = {
       explorePrefix: 'استكشف',
     },
     pricingTab: {
-      title: 'افتح مدرسة بوبو بالكامل',
+      title: 'بوبو باي بلس',
       subtitle:
         'ابدأ التعلم مجاناً في كل مستوى مبتدئ. قم بالترقية عبر تيليبير (Telebirr) عندما تكون مستعداً لمستويات المتوسط والمتقدم والماستر كلاس.',
       etbLabel: 'البر الإثيوبي (ETB)',
@@ -721,9 +793,9 @@ export const UI_STRINGS: Record<Locale, TranslationDictionary> = {
       lifetimeTitle: 'العضوية الدائمة',
       lifetimeDesc: 'ادفع مرة واحدة وتعلّم للأبد بدون تجديد.',
       oneTime: '/ دفعة واحدة',
-      payTelebirr: 'تحميل إيصال CBE أو تيليبير (499 ETB)',
-      unlockPlusTelebirr: 'تفعيل بلس بإيصال CBE أو تيليبير (2,499 ETB)',
-      getLifetimeTelebirr: 'العضوية الدائمة بإيصال CBE أو تيليبير (4,999 ETB)',
+      payTelebirr: 'ادفع',
+      unlockPlusTelebirr: 'ترقية',
+      getLifetimeTelebirr: 'ادفع',
       footerNote:
         'نقبل إيصالات التحويل الصالحة من البنك التجاري الإثيوبي (CBE) وتيليبير مع الاسم الكامل ورقم الهاتف والبريد الإلكتروني للدافع. يتم فحص الإيصالات تلقائياً بنظام الذكاء الاصطناعي لكشف التزوير.',
       featureAllUnlockedPrefix: 'جميع',
@@ -736,12 +808,12 @@ export const UI_STRINGS: Record<Locale, TranslationDictionary> = {
       featureEarlyAccess: 'وصول مبكر لمختبرات المناهج الجديدة',
     },
     communityTab: {
-      title: 'مجتمع متعلمي بوبو باي',
+      title: 'المجتمع',
       subtitle: 'اطرح الأسئلة، شارك الأكواد، وساعد المتعلمين الآخرين على النجاح.',
       replies: 'ردود',
     },
     paywall: {
-      title: 'يتطلب اشتراك بوبو باي بلس',
+      title: 'بوبو باي بلس',
       targetPrefix: '',
       targetBody:
         'هو مستوى مدفوع في بلس. تشمل الباقة المجانية مستوى المبتدئ في كل مسار. قم بالترقية إلى بوبو باي بلس لفتح مستويات المتوسط والمتقدم والماستر كلاس.',
@@ -798,14 +870,38 @@ export const UI_STRINGS: Record<Locale, TranslationDictionary> = {
       tocConcept: '2. المفهوم الأساسي',
       tocExample: '3. التطبيق العملي',
       tocTryIt: '4. جرّب بنفسك',
-      tocTakeaways: '5. أبرز الخلاصات',
-      tocQuiz: '6. اختبار الفهم',
+      tocActivity: '5. نشاط الترتيب',
+      tocTakeaways: '6. أبرز الخلاصات',
+      tocQuiz: '7. اختبار الفهم',
       needHelp: 'تحتاج مساعدة؟',
       needHelpBody: 'هل واجهت صعوبة في مفهوم ما؟ تصفح قسم المجتمع للنقاشات.',
     },
+    activities: {
+      lessonBadge: 'نشاط تفاعلي',
+      lessonTitle: 'رتّب الخطوات',
+      lessonPrompt: 'رتّب خطوات التنفيذ التالية بالترتيب المنطقي الصحيح.',
+      moveUp: 'نقل للأعلى',
+      moveDown: 'نقل للأسفل',
+      checkOrder: 'تحقق من الترتيب',
+      resetOrder: 'إعادة تعيين',
+      solvedMessage: 'عمل رائع! الترتيب الهندسي صحيح تماماً.',
+      tryAgainMessage: 'الترتيب غير مكتمل بعد — عدّل الخطوات وحاول مجدداً.',
+      levelHeading: 'بطاقات التدريب',
+      masteredLabel: 'متقنة',
+      showAnswer: 'إظهار الإجابة',
+      hideAnswer: 'إخفاء الإجابة',
+      markMastered: 'تم الفهم',
+      masteredChip: 'متقن',
+      prevCard: 'السابق',
+      nextCard: 'التالي',
+      cardCounterOf: 'من',
+      openDeck: 'فتح البطاقات',
+      closeDeck: 'إخفاء البطاقات',
+      plusPreviewNote: 'قم بالترقية إلى بلس للتدرب على جميع بطاقات هذا المستوى.',
+    },
     auth: {
-      welcomeBack: 'مرحباً بعودتك إلى بوبو باي',
-      joinSchool: 'انضم إلى مدرسة بوبو',
+      welcomeBack: 'تسجيل الدخول',
+      joinSchool: 'إنشاء حساب',
       signInSub: 'سجّل الدخول لمزامنة سلسلة أيامك ونقاط الخبرة وتقدم الدروس.',
       signUpSub: 'ابدأ مسارك البرمجي التدريجي من المبتدئ حتى الماستر كلاس.',
       signInTab: 'تسجيل الدخول',

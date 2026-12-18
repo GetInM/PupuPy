@@ -158,6 +158,64 @@ Respond ONLY with valid JSON with this exact structure:
     }
   });
 
+  // --------------------------------------------------------------------------
+  // Yara AI Customer Support Assistant API
+  // --------------------------------------------------------------------------
+  app.post('/api/support/yara', async (req, res) => {
+    try {
+      const { message, history = [], locale = 'en' } = req.body;
+      if (!message || typeof message !== 'string') {
+        return res.status(400).json({ error: 'Message is required' });
+      }
+
+      const systemInstruction = `You are Yara, the friendly and knowledgeable AI customer support assistant for PupuPy School of Code (an interactive coding school teaching HTML, CSS3, JavaScript, Python, and Digital Marketing with progressive tracks, free beginner tiers, and PupuPy Plus passes settled via Commercial Bank of Ethiopia (CBE) and Telebirr receipts).
+Guidelines:
+- Be polite, encouraging, and concise.
+- Help learners with coding questions, lesson navigation, uploading CBE/Telebirr receipts, AI fake receipt verification, and unlocking levels.
+- Respond in the user's preferred language (English, Amharic, or Arabic if requested, defaulting to English or matching user prompt).
+- Keep answers helpful and direct.`;
+
+      if (process.env.GEMINI_API_KEY) {
+        try {
+          const formattedHistory = history.map((h: any) => ({
+            type: h.role === 'user' ? 'user_input' : 'model_output',
+            content: [{ type: 'text', text: h.text }],
+          }));
+
+          const interaction = await ai.interactions.create({
+            model: 'gemini-4-hydrogen',
+            input: [
+              ...formattedHistory,
+              { type: 'user_input', content: [{ type: 'text', text: message }] },
+            ],
+            system_instruction: systemInstruction,
+            store: false,
+          });
+
+          const reply = interaction.output_text?.trim() || "Hello! I'm Yara, your PupuPy support assistant. How can I help you with your coding lessons or payment receipts today?";
+          return res.json({ success: true, reply });
+        } catch (aiErr: any) {
+          console.warn('Yara Gemini API error, falling back to local support responses:', aiErr?.message);
+        }
+      }
+
+      const lower = message.toLowerCase();
+      let reply = "Hello! I'm Yara, your PupuPy support assistant. How can I help you today?";
+      if (lower.includes('cbe') || lower.includes('telebirr') || lower.includes('pay') || lower.includes('receipt')) {
+        reply = "To unlock PupuPy Plus, you can upload your genuine Commercial Bank of Ethiopia (CBE) or Telebirr transfer receipt in the pricing section. Our AI Fake Receipt Filter will verify it instantly!";
+      } else if (lower.includes('python') || lower.includes('code') || lower.includes('html') || lower.includes('javascript')) {
+        reply = "PupuPy School features interactive sandboxes for HTML, CSS3, JavaScript, Python (Pyodide), and Digital Marketing. You can run code right in your browser!";
+      } else if (lower.includes('free') || lower.includes('level') || lower.includes('unlock')) {
+        reply = "Every beginner level is 100% free! Intermediate, Advanced, and Master Class levels can be unlocked with a PupuPy Plus pass.";
+      }
+
+      return res.json({ success: true, reply });
+    } catch (err: any) {
+      console.error('Yara support endpoint error:', err);
+      return res.status(500).json({ error: 'Failed to get Yara response', details: err?.message });
+    }
+  });
+
   // Health check endpoint
   app.get('/api/health', (req, res) => {
     res.json({

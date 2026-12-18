@@ -357,10 +357,10 @@ export const IncomingReceiptsModal: React.FC<IncomingReceiptsModalProps> = ({
             </div>
             <h2 id="audit-dashboard-title" className="font-heading text-xl sm:text-2xl font-bold text-[#0B2A5B] dark:text-white">
               {locale === 'am'
-                ? 'የኢትዮጵያ ንግድ ባንክ (CBE) እና ቴሌብር ገቢ ደረሰኞች ኦዲት'
+                ? 'ገቢ ደረሰኞች'
                 : locale === 'ar'
-                ? 'تدقيق إيصالات البنك التجاري الإثيوبي وتيليبير الواردة'
-                : 'CBE & Telebirr Incoming Receipts Audit'}
+                ? 'الإيصالات الواردة'
+                : 'Incoming Receipts'}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               {locale === 'am'

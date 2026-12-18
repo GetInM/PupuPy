@@ -8,10 +8,14 @@ import { RoleTesterDrawer } from './components/RoleTesterDrawer';
 import { TelebirrCheckoutModal } from './components/TelebirrCheckoutModal';
 import { ReceiptUploadModal } from './components/ReceiptUploadModal';
 import { IncomingReceiptsModal } from './components/IncomingReceiptsModal';
+import { BuiltInIDEModal } from './components/BuiltInIDEModal';
+import { AdminControlPanelModal } from './components/AdminControlPanelModal';
+import { YaraSupportWidget } from './components/YaraSupportWidget';
 import { LessonLayout } from './components/lesson/LessonLayout';
 import { LevelDetailView } from './components/LevelDetailView';
 import { LevelQuizModal } from './components/LevelQuizModal';
 import { Logo } from './components/Logo';
+import { TrackIcon, LevelIcon, LevelTierBadgeIcon } from './components/CurriculumIcons';
 import { TRACKS, SCHOOL_LEVELS, PREVIEW_CHAPTERS } from './data/curriculum';
 import { SEEDED_LESSONS, LEVEL_QUIZZES } from './data/lessonContent';
 import { isLevelUnlocked } from './utils/rules';
@@ -65,6 +69,8 @@ function SchoolApp() {
   const [paywallTargetLevel, setPaywallTargetLevel] = useState<Level | null>(null);
   const [telebirrModalOpen, setTelebirrModalOpen] = useState(false);
   const [incomingReceiptsModalOpen, setIncomingReceiptsModalOpen] = useState(false);
+  const [ideModalOpen, setIdeModalOpen] = useState(false);
+  const [adminPanelOpen, setAdminPanelOpen] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<PlanType>('YEARLY');
   const [levelQuizOpen, setLevelQuizOpen] = useState(false);
 
@@ -121,6 +127,8 @@ function SchoolApp() {
           onOpenAuth={handleOpenAuth}
           activeTab={activeTab}
           onOpenIncomingReceipts={() => setIncomingReceiptsModalOpen(true)}
+          onOpenIDE={() => setIdeModalOpen(true)}
+          onOpenAdminPanel={() => setAdminPanelOpen(true)}
           onNavigate={(tab) => {
             setActiveLesson(null);
             setViewingLevel(null);
@@ -145,7 +153,11 @@ function SchoolApp() {
           />
         </main>
 
-        <RoleTesterDrawer onOpenIncomingAudit={() => setIncomingReceiptsModalOpen(true)} />
+        <RoleTesterDrawer
+          onOpenIncomingAudit={() => setIncomingReceiptsModalOpen(true)}
+          onOpenAdminPanel={() => setAdminPanelOpen(true)}
+        />
+        <YaraSupportWidget />
         <AuthModal
           isOpen={authModalOpen}
           onClose={() => setAuthModalOpen(false)}
@@ -161,6 +173,15 @@ function SchoolApp() {
           isOpen={incomingReceiptsModalOpen}
           onClose={() => setIncomingReceiptsModalOpen(false)}
           onOpenUploadNew={() => setTelebirrModalOpen(true)}
+        />
+        <BuiltInIDEModal
+          isOpen={ideModalOpen}
+          onClose={() => setIdeModalOpen(false)}
+        />
+        <AdminControlPanelModal
+          isOpen={adminPanelOpen}
+          onClose={() => setAdminPanelOpen(false)}
+          onOpenReceiptsAudit={() => setIncomingReceiptsModalOpen(true)}
         />
         {levelQuiz && (
           <LevelQuizModal
@@ -186,6 +207,9 @@ function SchoolApp() {
         <Navbar
           onOpenAuth={handleOpenAuth}
           activeTab={activeTab}
+          onOpenIncomingReceipts={() => setIncomingReceiptsModalOpen(true)}
+          onOpenIDE={() => setIdeModalOpen(true)}
+          onOpenAdminPanel={() => setAdminPanelOpen(true)}
           onNavigate={(tab) => {
             setViewingLevel(null);
             setActiveTab(tab as any);
@@ -264,7 +288,11 @@ function SchoolApp() {
           </div>
         )}
 
-        <RoleTesterDrawer onOpenIncomingAudit={() => setIncomingReceiptsModalOpen(true)} />
+        <RoleTesterDrawer
+          onOpenIncomingAudit={() => setIncomingReceiptsModalOpen(true)}
+          onOpenAdminPanel={() => setAdminPanelOpen(true)}
+        />
+        <YaraSupportWidget />
         <AuthModal
           isOpen={authModalOpen}
           onClose={() => setAuthModalOpen(false)}
@@ -280,6 +308,15 @@ function SchoolApp() {
           isOpen={incomingReceiptsModalOpen}
           onClose={() => setIncomingReceiptsModalOpen(false)}
           onOpenUploadNew={() => setTelebirrModalOpen(true)}
+        />
+        <BuiltInIDEModal
+          isOpen={ideModalOpen}
+          onClose={() => setIdeModalOpen(false)}
+        />
+        <AdminControlPanelModal
+          isOpen={adminPanelOpen}
+          onClose={() => setAdminPanelOpen(false)}
+          onOpenReceiptsAudit={() => setIncomingReceiptsModalOpen(true)}
         />
         {levelQuiz && (
           <LevelQuizModal
@@ -300,6 +337,8 @@ function SchoolApp() {
         onOpenAuth={handleOpenAuth}
         activeTab={activeTab}
         onOpenIncomingReceipts={() => setIncomingReceiptsModalOpen(true)}
+        onOpenIDE={() => setIdeModalOpen(true)}
+        onOpenAdminPanel={() => setAdminPanelOpen(true)}
         onNavigate={(tab) => {
           setActiveTab(tab as any);
           setViewingLevel(null);
@@ -361,7 +400,20 @@ function SchoolApp() {
             </div>
 
             {/* Resume Where You Left Off Card */}
-            {lastVisitedLesson && (
+            {lastVisitedLesson && (() => {
+              const visitedTrack = TRACKS.find((tr) => tr.slug === lastVisitedLesson.trackSlug);
+              const visitedLevel = SCHOOL_LEVELS.find(
+                (l) =>
+                  l.slug === lastVisitedLesson.levelSlug &&
+                  (!visitedTrack || l.trackId === visitedTrack.id)
+              );
+              const displayVisitedTrack = visitedTrack
+                ? getLocalizedTrack(visitedTrack, locale).title
+                : lastVisitedLesson.trackTitle;
+              const displayVisitedLevel = visitedLevel
+                ? getLocalizedLevel(visitedLevel, locale).title
+                : lastVisitedLesson.levelTitle;
+              return (
               <div className="mb-8 p-5 bg-gradient-to-r from-blue-50/90 to-indigo-50/60 dark:from-[#111C30] dark:to-[#16243C] rounded-2xl border-2 border-blue-200 dark:border-blue-900 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="flex items-start sm:items-center gap-3.5">
                   <div className="w-10 h-10 rounded-xl bg-[#1565C0] text-white flex items-center justify-center shrink-0">
@@ -371,13 +423,13 @@ function SchoolApp() {
                     <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[#1565C0] dark:text-[#42A5F5]">
                       <span>{t.tracksSection.resumeBannerTitle}</span>
                       <span aria-hidden="true">·</span>
-                      <span>{lastVisitedLesson.trackTitle}</span>
+                      <span>{displayVisitedTrack}</span>
                     </div>
                     <h3 className="font-heading text-sm sm:text-base font-bold text-[#0B2A5B] dark:text-white">
                       {lastVisitedLesson.title}
                     </h3>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                      {t.tracksSection.levelLabel}: {lastVisitedLesson.levelTitle}
+                      {t.tracksSection.levelLabel}: {displayVisitedLevel}
                     </p>
                   </div>
                 </div>
@@ -415,7 +467,8 @@ function SchoolApp() {
                   <ArrowRight className="w-4 h-4 rtl:rotate-180" />
                 </button>
               </div>
-            )}
+              );
+            })()}
 
             {/* Track Selector Tabs (Collapsible on tablets & mobile < lg) */}
             <div className="mb-8">
@@ -437,13 +490,16 @@ function SchoolApp() {
                 aria-expanded={tracksMenuOpen}
                 className="lg:hidden w-full mb-3 p-3.5 rounded-2xl bg-[#1565C0] text-white border border-[#1565C0] shadow-sm flex items-center justify-between gap-3 text-start transition-colors"
               >
-                <div className="min-w-0">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#FFD60A]">
-                    {t.tracksSection.trackBadgePrefix}
-                    {currentTrack.order} · {TRACKS.length} {t.collapsible.tracksCountSuffix}
-                  </div>
-                  <div className="font-heading text-sm font-bold truncate mt-0.5">
-                    {localizedCurrentTrack.title}
+                <div className="flex items-center gap-3 min-w-0">
+                  <TrackIcon trackIdOrSlug={currentTrack.id} selected={true} size="md" />
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#FFD60A]">
+                      {t.tracksSection.trackBadgePrefix}
+                      {currentTrack.order} · {TRACKS.length} {t.collapsible.tracksCountSuffix}
+                    </div>
+                    <div className="font-heading text-sm font-bold truncate mt-0.5">
+                      {localizedCurrentTrack.title}
+                    </div>
                   </div>
                 </div>
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/15 text-xs font-semibold shrink-0">
@@ -478,15 +534,18 @@ function SchoolApp() {
                           : 'bg-white dark:bg-[#111C30] text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-1 mb-2">
-                        <span
-                          className={`text-xs font-bold uppercase tracking-wider ${
-                            isSelected ? 'text-[#FFD60A]' : 'text-slate-500 dark:text-slate-400'
-                          }`}
-                        >
-                          {t.tracksSection.trackBadgePrefix}
-                          {track.order}
-                        </span>
+                      <div className="flex items-center justify-between gap-2 mb-3">
+                        <div className="flex items-center gap-2">
+                          <TrackIcon trackIdOrSlug={track.id} selected={isSelected} size="sm" />
+                          <span
+                            className={`text-xs font-bold uppercase tracking-wider ${
+                              isSelected ? 'text-[#FFD60A]' : 'text-slate-500 dark:text-slate-400'
+                            }`}
+                          >
+                            {t.tracksSection.trackBadgePrefix}
+                            {track.order}
+                          </span>
+                        </div>
                         <span
                           className={`text-[10px] font-semibold px-2 py-0.5 rounded-md whitespace-nowrap ${
                             isSelected
@@ -516,13 +575,16 @@ function SchoolApp() {
             {/* Level Cards */}
             <div className="mb-10">
               <div className="flex items-center justify-between mb-4">
-                <div>
-                  <h2 className="font-heading text-xl font-bold text-[#0B2A5B] dark:text-white">
-                    {localizedCurrentTrack.title} · {t.tracksSection.levelsSuffix}
-                  </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    {t.tracksSection.clickHint}
-                  </p>
+                <div className="flex items-center gap-3">
+                  <TrackIcon trackIdOrSlug={currentTrack.id} size="md" />
+                  <div>
+                    <h2 className="font-heading text-xl font-bold text-[#0B2A5B] dark:text-white">
+                      {localizedCurrentTrack.title} · {t.tracksSection.levelsSuffix}
+                    </h2>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      {t.tracksSection.clickHint}
+                    </p>
+                  </div>
                 </div>
               </div>
 
@@ -553,9 +615,12 @@ function SchoolApp() {
                     >
                       <div className="w-full">
                         <div className="flex items-center justify-between mb-4">
-                          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                            {t.tracksSection.levelLabel} {lvl.orderInTrack}
-                          </span>
+                          <div className="flex items-center gap-2">
+                            <LevelIcon levelId={lvl.id} orderInTrack={lvl.orderInTrack} size="sm" />
+                            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                              {t.tracksSection.levelLabel} {lvl.orderInTrack}
+                            </span>
+                          </div>
 
                           <div className="flex items-center gap-1.5">
                             {unlocked ? (
@@ -574,8 +639,9 @@ function SchoolApp() {
                           </div>
                         </div>
 
-                        <h3 className="font-heading text-lg font-bold text-[#0B2A5B] dark:text-white mb-1.5 group-hover:text-[#1565C0] dark:group-hover:text-[#42A5F5] transition-colors">
-                          {localizedLevel.title}
+                        <h3 className="font-heading text-lg font-bold text-[#0B2A5B] dark:text-white mb-1.5 group-hover:text-[#1565C0] dark:group-hover:text-[#42A5F5] transition-colors flex items-center gap-2">
+                          <span>{localizedLevel.title}</span>
+                          <LevelTierBadgeIcon orderInTrack={lvl.orderInTrack} className="w-4 h-4 shrink-0" />
                         </h3>
                         <p className="text-xs text-slate-500 dark:text-slate-400 mb-4 leading-relaxed line-clamp-2">
                           {localizedLevel.description}
@@ -625,7 +691,7 @@ function SchoolApp() {
                     <span>{t.promo.badge}</span>
                   </div>
                   <h3 className="font-heading text-2xl md:text-3xl font-bold mb-2">
-                    {t.promo.headingPrefix} {SCHOOL_LEVELS.length} {t.promo.headingSuffix}
+                    {t.promo.headingPrefix} {t.promo.headingSuffix}
                   </h3>
                   <p className="text-sm text-blue-100 mb-6 leading-relaxed">
                     {t.promo.description}
@@ -658,26 +724,19 @@ function SchoolApp() {
             <div className="space-y-6">
               {TRACKS.map((tr, idx) => {
                 const localizedTrack = getLocalizedTrack(tr, locale);
-                const secondaryTitle =
-                  locale === 'en' ? tr.titleAm : locale === 'am' ? tr.titleAr : tr.title;
                 return (
                   <div
                     key={tr.id}
                     className="p-6 md:p-8 bg-white dark:bg-[#111C30] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
                   >
                     <div className="max-w-2xl">
-                      <div className="flex items-center gap-3 text-xs font-bold text-[#1565C0] dark:text-[#42A5F5] uppercase tracking-wider mb-2">
+                      <div className="flex items-center gap-3 text-xs font-bold text-[#1565C0] dark:text-[#42A5F5] uppercase tracking-wider mb-3">
+                        <TrackIcon trackIdOrSlug={tr.id} size="md" />
                         <span>
                           {t.tracksTab.trackPrefix} {idx + 1}
                         </span>
                         <span aria-hidden="true">·</span>
                         <span>4 {t.tracksSection.levelsSuffix}</span>
-                        {secondaryTitle && (
-                          <>
-                            <span aria-hidden="true">·</span>
-                            <span>{secondaryTitle}</span>
-                          </>
-                        )}
                       </div>
                       <h2 className="font-heading text-xl md:text-2xl font-bold text-[#0B2A5B] dark:text-white mb-2">
                         {localizedTrack.title}
@@ -686,17 +745,27 @@ function SchoolApp() {
                         {localizedTrack.description}
                       </p>
 
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                      <div className="flex flex-wrap items-center gap-2.5 text-xs text-slate-500 dark:text-slate-400">
                         <span className="font-medium text-slate-700 dark:text-slate-300">
                           {t.tracksTab.levelsLabel}
                         </span>
-                        <span>1. {LEVEL_TIER_COPY[1][locale].title}</span>
+                        <span className="inline-flex items-center gap-1">
+                          <LevelTierBadgeIcon orderInTrack={1} />
+                          1. {LEVEL_TIER_COPY[1][locale].title}
+                        </span>
                         <span aria-hidden="true">→</span>
-                        <span>2. {LEVEL_TIER_COPY[2][locale].title}</span>
+                        <span className="inline-flex items-center gap-1">
+                          <LevelTierBadgeIcon orderInTrack={2} />
+                          2. {LEVEL_TIER_COPY[2][locale].title}
+                        </span>
                         <span aria-hidden="true">→</span>
-                        <span>3. {LEVEL_TIER_COPY[3][locale].title}</span>
+                        <span className="inline-flex items-center gap-1">
+                          <LevelTierBadgeIcon orderInTrack={3} />
+                          3. {LEVEL_TIER_COPY[3][locale].title}
+                        </span>
                         <span aria-hidden="true">→</span>
-                        <span>
+                        <span className="inline-flex items-center gap-1">
+                          <LevelTierBadgeIcon orderInTrack={4} />
                           4. {LEVEL_TIER_COPY[4][locale].title} {t.tracksTab.step4CapstoneSuffix}
                         </span>
                       </div>
@@ -829,10 +898,10 @@ function SchoolApp() {
                   <h4 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white flex items-center gap-2">
                     <span>
                       {locale === 'am'
-                        ? 'የኢትዮጵያ ንግድ ባንክ (CBE) እና ቴሌብር ኦፊሴላዊ የክፍያ በር'
+                        ? 'CBE እና ቴሌብር'
                         : locale === 'ar'
-                        ? 'بوابة إيصالات البنك التجاري الإثيوبي وتيليبير الرسمية'
-                        : 'Official CBE & Telebirr Receipt Payment Gateway'}
+                        ? 'CBE وتيليبير'
+                        : 'CBE & Telebirr'}
                     </span>
                     <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200">
                       AI Filtered
@@ -1147,7 +1216,11 @@ function SchoolApp() {
       )}
 
       {/* Role Tester Drawer */}
-      <RoleTesterDrawer onOpenIncomingAudit={() => setIncomingReceiptsModalOpen(true)} />
+      <RoleTesterDrawer
+        onOpenIncomingAudit={() => setIncomingReceiptsModalOpen(true)}
+        onOpenAdminPanel={() => setAdminPanelOpen(true)}
+      />
+      <YaraSupportWidget />
 
       {/* Auth Modal */}
       <AuthModal
@@ -1169,6 +1242,19 @@ function SchoolApp() {
         isOpen={incomingReceiptsModalOpen}
         onClose={() => setIncomingReceiptsModalOpen(false)}
         onOpenUploadNew={() => setTelebirrModalOpen(true)}
+      />
+
+      {/* Built-In Studio IDE */}
+      <BuiltInIDEModal
+        isOpen={ideModalOpen}
+        onClose={() => setIdeModalOpen(false)}
+      />
+
+      {/* Admin Control Panel */}
+      <AdminControlPanelModal
+        isOpen={adminPanelOpen}
+        onClose={() => setAdminPanelOpen(false)}
+        onOpenReceiptsAudit={() => setIncomingReceiptsModalOpen(true)}
       />
 
       {/* Footer */}

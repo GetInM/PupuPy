@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Copy, Check, Code2 } from 'lucide-react';
+import { renderInlineCode } from './inlineCode';
 
 interface CodeBlockProps {
   language: string;
@@ -71,9 +72,9 @@ export function CodeBlock({ language, code, filename, explanation }: CodeBlockPr
 
       {/* Optional explanation */}
       {explanation && (
-        <div className="px-4 py-2.5 bg-[#0D1930] border-t border-slate-800/80 text-xs text-slate-300 leading-relaxed">
+        <div className="px-4 py-3 bg-[#0D1930] border-t border-slate-800/80 text-xs md:text-sm text-slate-300 leading-[1.65]">
           <span className="font-semibold text-blue-300">What this does: </span>
-          {explanation}
+          {renderInlineCode(explanation, 'dark')}
         </div>
       )}
     </div>

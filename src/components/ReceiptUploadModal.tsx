@@ -290,10 +290,10 @@ export const ReceiptUploadModal: React.FC<ReceiptUploadModalProps> = ({
 
           <h2 id="receipt-modal-title" className="font-heading text-xl font-bold text-[#0B2A5B] dark:text-white">
             {locale === 'am'
-              ? 'የኢትዮጵያ ንግድ ባንክ (CBE) እና ቴሌብር ደረሰኝ ማስገቢያ'
+              ? 'ደረሰኝ ማስገቢያ'
               : locale === 'ar'
-              ? 'تحميل إيصالات البنك التجاري الإثيوبي (CBE) وتيليبير'
-              : 'Upload CBE & Telebirr Payment Receipt'}
+              ? 'رفع الإيصال'
+              : 'Receipt Upload'}
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
             {locale === 'am'
@@ -320,7 +320,7 @@ export const ReceiptUploadModal: React.FC<ReceiptUploadModalProps> = ({
 
             <div>
               <h3 className="font-heading text-xl font-bold text-[#0B2A5B] dark:text-white">
-                {locale === 'am' ? 'ደረሰኙ በ AI ተረጋግጦ ፀድቋል!' : locale === 'ar' ? 'تم التحقق من الإيصال بنجاح بواسطة الذكاء الاصطناعي!' : 'Receipt Verified & Approved by AI!'}
+                {locale === 'am' ? 'ደረሰኙ ፀድቋል' : locale === 'ar' ? 'تم قبول الإيصال' : 'Receipt Approved'}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto mt-1 leading-relaxed">
                 {analysisResult.summaryReason}
@@ -382,7 +382,7 @@ export const ReceiptUploadModal: React.FC<ReceiptUploadModalProps> = ({
 
             <div>
               <h3 className="font-heading text-xl font-bold text-rose-700 dark:text-rose-400">
-                {locale === 'am' ? 'የተጭበረበረ ወይም ልክ ያልሆነ ደረሰኝ ተገኝቷል' : locale === 'ar' ? 'تم اكتشاف إيصال مزور أو غير صالح' : 'Fake / Tampered Receipt Detected'}
+                {locale === 'am' ? 'ደረሰኙ ውድቅ ተደርጓል' : locale === 'ar' ? 'تم رفض الإيصال' : 'Receipt Rejected'}
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-300 max-w-md mx-auto mt-1 leading-relaxed">
                 {analysisResult.summaryReason}
@@ -715,10 +715,10 @@ export const ReceiptUploadModal: React.FC<ReceiptUploadModalProps> = ({
                   <ShieldCheck className="w-4 h-4" />
                   <span>
                     {locale === 'am'
-                      ? `የ ${planInfo.amountETB} ETB ደረሰኝ አስገባና በ AI አረጋግጥ`
+                      ? 'አስገባ'
                       : locale === 'ar'
-                      ? `إرسال وفحص إيصال ${planInfo.amountETB} ETB`
-                      : `Submit & Filter ${planInfo.amountETB} ETB Receipt with AI`}
+                      ? 'إرسال'
+                      : 'Submit'}
                   </span>
                 </>
               )}

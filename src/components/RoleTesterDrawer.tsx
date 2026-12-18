@@ -4,10 +4,12 @@ import { useAuth } from '../contexts/AuthContext';
 
 interface RoleTesterDrawerProps {
   onOpenIncomingAudit?: () => void;
+  onOpenAdminPanel?: () => void;
 }
 
 export const RoleTesterDrawer: React.FC<RoleTesterDrawerProps> = ({
   onOpenIncomingAudit,
+  onOpenAdminPanel,
 }) => {
   const {
     firebaseUser,
@@ -127,6 +129,24 @@ export const RoleTesterDrawer: React.FC<RoleTesterDrawerProps> = ({
                 </span>
                 <span className="text-[10px] bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 px-1.5 py-0.5 rounded-md font-bold">
                   Audit
+                </span>
+              </button>
+            )}
+
+            {onOpenAdminPanel && (
+              <button
+                onClick={() => {
+                  setIsOpen(false);
+                  onOpenAdminPanel();
+                }}
+                className="w-full text-left py-1.5 px-2.5 rounded-lg font-medium text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/40 flex items-center justify-between transition-colors border border-blue-200 dark:border-blue-800/60 mt-1"
+              >
+                <span className="flex items-center gap-2">
+                  <Shield className="w-3.5 h-3.5 text-blue-600" />
+                  Admin Control Panel
+                </span>
+                <span className="text-[10px] bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-1.5 py-0.5 rounded-md font-bold">
+                  System
                 </span>
               </button>
             )}

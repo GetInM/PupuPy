@@ -12,8 +12,11 @@ import {
 import { Callout } from './Callout';
 import { CodeBlock } from './CodeBlock';
 import { CodeSandbox } from './CodeSandbox';
+import { LessonActivity } from './LessonActivity';
 import { KeyTakeaways } from './KeyTakeaways';
 import { LessonQuiz } from './LessonQuiz';
+import { renderInlineCode } from './inlineCode';
+import { TrackIcon, LevelIcon } from '../CurriculumIcons';
 import {
   CheckCircle2,
   Circle,
@@ -89,7 +92,7 @@ export function LessonLayout({
 
   useEffect(() => {
     const handleScroll = () => {
-      const sections = ['hook', 'concept', 'example', 'try-it', 'takeaways', 'quiz'];
+      const sections = ['hook', 'concept', 'example', 'try-it', 'activity', 'takeaways', 'quiz'];
       const scrollPos = window.scrollY + 160;
 
       for (const id of sections) {
@@ -187,16 +190,20 @@ export function LessonLayout({
           aria-label="Curriculum Navigation"
         >
           <div className="pb-6">
-            <div className="mb-4">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#1565C0] dark:text-[#42A5F5]">
-                {localizedTrack.title}
-              </span>
-              <h2 className="font-heading text-lg font-extrabold text-[#0B2A5B] dark:text-white">
-                {localizedLevel.title}
-              </h2>
-              <p className="text-[11px] text-slate-500 mt-0.5">
-                {completedInLevel} / {allLessons.length} {t.lessonsCompletedSuffix}
-              </p>
+            <div className="mb-4 flex items-start gap-2.5">
+              <LevelIcon levelId={level.id} orderInTrack={level.orderInTrack} size="md" />
+              <div className="min-w-0">
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#1565C0] dark:text-[#42A5F5]">
+                  <TrackIcon trackIdOrSlug={track.id} size="sm" />
+                  <span className="truncate">{localizedTrack.title}</span>
+                </span>
+                <h2 className="font-heading text-lg font-extrabold text-[#0B2A5B] dark:text-white mt-0.5">
+                  {localizedLevel.title}
+                </h2>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  {completedInLevel} / {allLessons.length} {t.lessonsCompletedSuffix}
+                </p>
+              </div>
             </div>
 
             <nav className="space-y-5" aria-label="Lessons tree">
@@ -204,7 +211,7 @@ export function LessonLayout({
                 <div key={chapter.id} className="space-y-1.5">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-200 px-2 py-1">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#1565C0] shrink-0" />
-                    <span dir="auto" className="truncate">{chapter.title}</span>
+                    <span dir="ltr" className="truncate">{chapter.title}</span>
                   </div>
 
                   <div className="space-y-1 ps-2">
@@ -234,7 +241,7 @@ export function LessonLayout({
                           </span>
 
                           <div className="flex-1 min-w-0">
-                            <span dir="auto" className="line-clamp-2 leading-snug block">{les.title}</span>
+                            <span dir="ltr" className="line-clamp-2 leading-snug block">{les.title}</span>
                             <span className="text-[10px] text-slate-400 font-normal block mt-0.5">
                               {les.estimatedMinutes} {UI_STRINGS[locale].levelDetail.min}
                             </span>
@@ -305,7 +312,7 @@ export function LessonLayout({
                         aria-expanded={isChapExpanded}
                         className="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-start text-xs font-bold text-slate-800 dark:text-slate-200"
                       >
-                        <span dir="auto" className="truncate">
+                        <span dir="ltr" className="truncate">
                           {chap.title}
                         </span>
                         <ChevronDown
@@ -405,6 +412,7 @@ export function LessonLayout({
                   { id: 'concept', label: t.tocConcept },
                   { id: 'example', label: t.tocExample },
                   { id: 'try-it', label: t.tocTryIt },
+                  { id: 'activity', label: t.tocActivity },
                   { id: 'takeaways', label: t.tocTakeaways },
                   { id: 'quiz', label: t.tocQuiz },
                 ].map((item) => {
@@ -451,44 +459,44 @@ export function LessonLayout({
               )}
             </div>
 
-            <h1 dir="auto" className="font-heading text-2xl sm:text-3xl md:text-4xl font-extrabold text-[#0B2A5B] dark:text-white tracking-tight mb-3">
+            <h1 dir="ltr" className="font-heading text-3xl sm:text-4xl md:text-[2.5rem] font-black text-[#0B2A5B] dark:text-white tracking-tight leading-[1.15] mb-3.5">
               {currentLesson.title}
             </h1>
-            <p dir="auto" className="text-sm md:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p dir="ltr" className="text-base md:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
               {currentLesson.summary}
             </p>
           </header>
 
           {lessonContent ? (
-            <div className="space-y-8">
+            <div className="space-y-9">
               <section id="hook" aria-labelledby="hook-heading">
-                <div className="p-5 md:p-6 bg-slate-50 dark:bg-slate-900/60 rounded-3xl border border-slate-200 dark:border-slate-800 relative">
-                  <span id="hook-heading" className="text-[11px] font-bold uppercase tracking-wider text-[#1565C0] dark:text-[#42A5F5] block mb-2">
+                <div className="p-5 md:p-7 bg-slate-50 dark:bg-slate-900/60 rounded-3xl border border-slate-200 dark:border-slate-800 relative">
+                  <span id="hook-heading" className="text-xs font-bold uppercase tracking-wider text-[#1565C0] dark:text-[#42A5F5] block mb-2.5">
                     {t.theHook}
                   </span>
-                  <p dir="auto" className="text-sm md:text-base text-slate-800 dark:text-slate-200 leading-relaxed italic">
-                    &ldquo;{lessonContent.hook}&rdquo;
+                  <p dir="ltr" className="text-base md:text-[18px] text-slate-800 dark:text-slate-200 leading-[1.7] italic">
+                    &ldquo;{renderInlineCode(lessonContent.hook)}&rdquo;
                   </p>
                 </div>
               </section>
 
-              <section id="concept" dir="auto" aria-labelledby="concept-heading" className="space-y-6">
+              <section id="concept" dir="ltr" aria-labelledby="concept-heading" className="space-y-7">
                 {lessonContent.conceptSections.map((sec, idx) => (
                   <div key={idx} className="space-y-4">
-                    <h2 className="font-heading text-lg md:text-xl font-bold text-[#0B2A5B] dark:text-white">
-                      {sec.heading}
+                    <h2 className="font-heading text-xl sm:text-2xl font-extrabold text-[#0B2A5B] dark:text-white tracking-tight pt-1">
+                      {renderInlineCode(sec.heading)}
                     </h2>
                     {sec.paragraphs.map((p, pIdx) => (
                       <p
                         key={pIdx}
-                        className="text-xs md:text-sm text-slate-700 dark:text-slate-300 leading-relaxed"
+                        className="text-[15.5px] md:text-[17px] text-slate-700 dark:text-slate-300 leading-[1.75]"
                       >
-                        {p}
+                        {renderInlineCode(p)}
                       </p>
                     ))}
                     {sec.callout && (
                       <Callout type={sec.callout.type} title={sec.callout.title}>
-                        <p>{sec.callout.content}</p>
+                        <p>{renderInlineCode(sec.callout.content)}</p>
                       </Callout>
                     )}
                   </div>
@@ -496,7 +504,7 @@ export function LessonLayout({
               </section>
 
               <section id="example" aria-labelledby="example-heading">
-                <h2 id="example-heading" className="font-heading text-lg md:text-xl font-bold text-[#0B2A5B] dark:text-white mb-2">
+                <h2 id="example-heading" className="font-heading text-xl sm:text-2xl font-extrabold text-[#0B2A5B] dark:text-white tracking-tight mb-3">
                   {t.codeInAction}
                 </h2>
                 <CodeBlock
@@ -512,17 +520,16 @@ export function LessonLayout({
                 aria-labelledby="tryit-heading"
                 className="p-5 md:p-6 rounded-3xl bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-900/60"
               >
-                <div className="flex items-center gap-2 mb-2">
-                  <div className="w-2 h-2 rounded-full bg-blue-600" />
+                <div className="flex items-center gap-2 mb-2.5">
                   <h3
                     id="tryit-heading"
-                    className="font-heading text-sm md:text-base font-bold text-[#0B2A5B] dark:text-white"
+                    className="font-heading text-lg md:text-xl font-extrabold text-[#0B2A5B] dark:text-white"
                   >
                     {t.tryItYourself}
                   </h3>
                 </div>
-                <p dir="auto" className="text-xs md:text-sm text-slate-700 dark:text-slate-300 leading-relaxed mb-3">
-                  {lessonContent.tryIt.prompt}
+                <p dir="ltr" className="text-[15px] md:text-base text-slate-700 dark:text-slate-300 leading-[1.7] mb-3">
+                  {renderInlineCode(lessonContent.tryIt.prompt)}
                 </p>
 
                 {lessonContent.exercise ? (
@@ -531,34 +538,32 @@ export function LessonLayout({
                     exercise={lessonContent.exercise}
                   />
                 ) : (
-                  <div dir="auto" className="p-3 bg-white dark:bg-[#0B1528] rounded-xl border border-blue-100 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400">
+                  <div dir="ltr" className="p-3.5 bg-white dark:bg-[#0B1528] rounded-xl border border-blue-100 dark:border-slate-800 text-sm text-slate-600 dark:text-slate-400">
                     <strong className="text-blue-600 dark:text-blue-400">{t.hintLabel} </strong>
-                    {lessonContent.tryIt.hint}
+                    {renderInlineCode(lessonContent.tryIt.hint)}
                   </div>
                 )}
               </section>
 
-              <div dir="auto">
-                <KeyTakeaways takeaways={lessonContent.keyTakeaways} />
-              </div>
+              <LessonActivity key={`act_${currentLesson.id}`} lesson={lessonContent} />
 
-              <div dir="auto">
-                <LessonQuiz
-                  key={lessonContent.quiz.id}
-                  quiz={lessonContent.quiz}
-                  onPass={() => {
-                    if (!isCompleted) {
-                      markLessonComplete(currentLesson.id, currentLesson.xpReward);
-                    }
-                  }}
-                />
-              </div>
+              <KeyTakeaways takeaways={lessonContent.keyTakeaways} />
+
+              <LessonQuiz
+                key={lessonContent.quiz.id}
+                quiz={lessonContent.quiz}
+                onPass={() => {
+                  if (!isCompleted) {
+                    markLessonComplete(currentLesson.id, currentLesson.xpReward);
+                  }
+                }}
+              />
             </div>
           ) : (
             <div className="space-y-6">
-              <section id="hook" className="p-5 bg-slate-50 dark:bg-slate-900/60 rounded-3xl border border-slate-200 dark:border-slate-800">
-                <span className="text-xs font-bold text-[#1565C0] uppercase">{t.theHook}</span>
-                <p className="text-sm text-slate-700 dark:text-slate-300 mt-2 leading-relaxed">
+              <section id="hook" className="p-5 md:p-6 bg-slate-50 dark:bg-slate-900/60 rounded-3xl border border-slate-200 dark:border-slate-800">
+                <span className="text-xs font-bold text-[#1565C0] uppercase tracking-wider">{t.theHook}</span>
+                <p className="text-base text-slate-700 dark:text-slate-300 mt-2 leading-[1.7]">
                   <strong>{currentLesson.title}</strong> — {currentLesson.summary}
                 </p>
               </section>
@@ -652,6 +657,7 @@ export function LessonLayout({
               { id: 'concept', label: t.tocConcept },
               { id: 'example', label: t.tocExample },
               { id: 'try-it', label: t.tocTryIt },
+              { id: 'activity', label: t.tocActivity },
               { id: 'takeaways', label: t.tocTakeaways },
               { id: 'quiz', label: t.tocQuiz },
             ].map((item) => {

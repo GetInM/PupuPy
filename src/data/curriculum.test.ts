@@ -39,12 +39,13 @@ test('all 20 levels have chapters and every lesson resolves in SEEDED_LESSONS wi
 
   for (const level of SCHOOL_LEVELS) {
     const chapters = PREVIEW_CHAPTERS[level.id];
-    assert.ok(chapters && chapters.length >= 3, `Expected >= 3 chapters for ${level.id}`);
+    const minChapters = level.id.startsWith('lvl_html_') ? 5 : 4;
+    assert.ok(chapters && chapters.length >= minChapters, `Expected >= ${minChapters} chapters for ${level.id}`);
 
     for (const chapter of chapters) {
       assert.ok(
-        chapter.lessons && chapter.lessons.length >= 2,
-        `Expected >= 2 lessons in ${chapter.id}`
+        chapter.lessons && chapter.lessons.length >= 1,
+        `Expected >= 1 lesson in ${chapter.id}`
       );
 
       for (const lesson of chapter.lessons) {
@@ -76,7 +77,7 @@ test('all 20 levels have chapters and every lesson resolves in SEEDED_LESSONS wi
     }
   }
 
-  assert.equal(totalLessons, 123);
+  assert.equal(totalLessons, 151);
 });
 
 test('all 20 levels have a Graduation Quiz with >= 4 valid questions', () => {
@@ -92,11 +93,12 @@ test('all 20 levels have a Graduation Quiz with >= 4 valid questions', () => {
   }
 });
 
-test('all Digital Marketing JavaScript exercises pass their automated tests with solutionCode', () => {
-  const dmLevels = SCHOOL_LEVELS.filter((l) => l.trackId === 'track_digital_marketing');
-  assert.equal(dmLevels.length, 4);
+test('all JavaScript exercises across all tracks pass their automated tests with solutionCode', async () => {
+  const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor as new (
+    ...args: string[]
+  ) => (...callArgs: unknown[]) => Promise<void>;
 
-  for (const lvl of dmLevels) {
+  for (const lvl of SCHOOL_LEVELS) {
     const chapters = PREVIEW_CHAPTERS[lvl.id] || [];
     for (const ch of chapters) {
       for (const les of ch.lessons || []) {
@@ -110,8 +112,9 @@ test('all Digital Marketing JavaScript exercises pass their automated tests with
                 `if (!Boolean(${t.testCase})) throw new Error(${JSON.stringify(t.description)});`
             )
             .join('\n');
-          const fn = new Function(`"use strict";\n${ex.solutionCode}\n;\n${testBody}`);
-          fn();
+          const quietConsole = { log: () => {}, info: () => {}, warn: () => {}, error: () => {} };
+          const fn = new AsyncFunction('console', `"use strict";\n${ex.solutionCode}\n;\n${testBody}`);
+          await fn(quietConsole);
         }
       }
     }

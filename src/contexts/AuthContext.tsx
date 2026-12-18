@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useMemo } from 'react';
+import React, { createContext, useContext, useEffect, useState, useMemo, useRef } from 'react';
 import {
   User as FirebaseUser,
   onAuthStateChanged,
@@ -51,12 +51,23 @@ function readStoredLocale(): Locale {
   return 'en';
 }
 
+function hasExplicitStoredLocale(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const saved = window.localStorage.getItem(LOCALE_STORAGE_KEY);
+    return saved === 'am' || saved === 'ar' || saved === 'en';
+  } catch {
+    return false;
+  }
+}
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
   const [profile, setProfile] = useState<PupuUser | null>(null);
   const [subscription, setSubscription] = useState<Subscription | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [locale, setLocaleState] = useState<Locale>(readStoredLocale);
+  const userChangedLocaleRef = useRef(false);
   const [simulatedState, setSimulatedState] = useState<{
     role: 'LEARNER' | 'ADMIN';
     plus: boolean;
@@ -91,7 +102,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           if (docSnap.exists()) {
             const data = docSnap.data() as PupuUser;
             setProfile(data);
-            if (data.preferredLocale === 'en' || data.preferredLocale === 'am' || data.preferredLocale === 'ar') {
+            if (
+              !userChangedLocaleRef.current &&
+              !hasExplicitStoredLocale() &&
+              (data.preferredLocale === 'en' || data.preferredLocale === 'am' || data.preferredLocale === 'ar')
+            ) {
               setLocaleState(data.preferredLocale);
             }
           } else {
@@ -141,7 +156,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             role: user.email === ADMIN_EMAIL ? 'ADMIN' : 'LEARNER',
             xp: 0,
             streakCount: 1,
-            preferredLocale: 'en',
+            preferredLocale: readStoredLocale(),
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
           });
@@ -197,6 +212,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const updateLocale = async (nextLocale: Locale) => {
+    userChangedLocaleRef.current = true;
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.setItem(LOCALE_STORAGE_KEY, nextLocale);
+      } catch {
+        // ignore storage failures
+      }
+    }
     setLocaleState(nextLocale);
     if (profile && firebaseUser) {
       setProfile((prev) => (prev ? { ...prev, preferredLocale: nextLocale } : null));

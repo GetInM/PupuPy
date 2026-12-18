@@ -29,6 +29,7 @@ import {
   Coins,
   User as UserIcon,
   ShieldCheck,
+  Code2,
 } from 'lucide-react';
 
 interface NavbarProps {
@@ -36,6 +37,8 @@ interface NavbarProps {
   activeTab?: string;
   onNavigate?: (tab: string) => void;
   onOpenIncomingReceipts?: () => void;
+  onOpenIDE?: () => void;
+  onOpenAdminPanel?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -43,6 +46,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   activeTab = 'school',
   onNavigate = () => {},
   onOpenIncomingReceipts,
+  onOpenIDE,
+  onOpenAdminPanel,
 }) => {
   const { firebaseUser, profile, isAdmin, hasPlus, locale, signOutUser } = useAuth();
   const { totalXp, streakCount } = useProgress();
@@ -142,6 +147,28 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <ShieldCheck className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                   <span>{locale === 'am' ? 'ገቢ ደረሰኞች' : locale === 'ar' ? 'الإيصالات الواردة' : 'Incoming Receipts'}</span>
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                </button>
+              )}
+              {onOpenIDE && (
+                <button
+                  type="button"
+                  onClick={onOpenIDE}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 dark:hover:bg-blue-900/60 border border-blue-200 dark:border-blue-800 transition-colors shadow-2xs"
+                  title="Open Built-In Studio IDE"
+                >
+                  <Code2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                  <span>{locale === 'am' ? 'IDE ስቱዲዮ' : locale === 'ar' ? 'استوديو البرمجة' : 'IDE Studio'}</span>
+                </button>
+              )}
+              {isAdmin && onOpenAdminPanel && (
+                <button
+                  type="button"
+                  onClick={onOpenAdminPanel}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-[#0B2A5B] hover:bg-[#1565C0] transition-colors shadow-2xs"
+                  title="Admin"
+                >
+                  <Shield className="w-3.5 h-3.5 text-[#FFD60A]" />
+                  <span>{t.admin}</span>
                 </button>
               )}
             </div>
@@ -402,6 +429,37 @@ export const Navbar: React.FC<NavbarProps> = ({
                       </span>
                       <span className="text-[10px] bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 px-1.5 py-0.5 rounded font-bold">
                         AI Filter
+                      </span>
+                    </button>
+                  )}
+                  {onOpenIDE && (
+                    <button
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        onOpenIDE();
+                      }}
+                      className="w-full text-start px-3 py-2 rounded-xl text-xs font-semibold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/40 transition-colors flex items-center justify-between mt-1"
+                    >
+                      <span className="flex items-center gap-1.5">
+                        <Code2 className="w-3.5 h-3.5" />
+                        {locale === 'am' ? 'IDE ስቱዲዮ' : locale === 'ar' ? 'استوديو البرمجة' : 'IDE Studio'}
+                      </span>
+                      <span className="text-[10px] bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-1.5 py-0.5 rounded font-bold">
+                        IDE
+                      </span>
+                    </button>
+                  )}
+                  {isAdmin && onOpenAdminPanel && (
+                    <button
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        onOpenAdminPanel();
+                      }}
+                      className="w-full text-start px-3 py-2 rounded-xl text-xs font-semibold text-white bg-[#0B2A5B] hover:bg-[#1565C0] transition-colors flex items-center justify-between mt-1"
+                    >
+                      <span className="flex items-center gap-1.5">
+                        <Shield className="w-3.5 h-3.5 text-[#FFD60A]" />
+                        {t.admin}
                       </span>
                     </button>
                   )}

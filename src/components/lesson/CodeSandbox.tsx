@@ -3,6 +3,7 @@ import { LessonExerciseSpec } from '../../types/lesson';
 import { CodeMirrorEditor } from './CodeMirrorEditor';
 import { useAuth } from '../../contexts/AuthContext';
 import { UI_STRINGS } from '../../i18n/translations';
+import { renderInlineCode } from './inlineCode';
 import {
   Play,
   CheckCircle2,
@@ -27,23 +28,6 @@ interface TestRunResult {
 interface CodeSandboxProps {
   exercise: LessonExerciseSpec;
   onAllTestsPassed?: () => void;
-}
-
-function renderInlineCode(text: string): React.ReactNode {
-  const parts = text.split(/(`[^`]+`)/g);
-  return parts.map((part, idx) => {
-    if (part.startsWith('`') && part.endsWith('`') && part.length >= 2) {
-      return (
-        <code
-          key={idx}
-          className="px-1.5 py-0.5 mx-0.5 rounded bg-slate-200/70 dark:bg-slate-800 text-[#0B2A5B] dark:text-sky-300 font-mono text-[11px]"
-        >
-          {part.slice(1, -1)}
-        </code>
-      );
-    }
-    return <React.Fragment key={idx}>{part}</React.Fragment>;
-  });
 }
 
 function buildHtmlSrcDoc(
@@ -109,13 +93,27 @@ export function CodeSandbox({ exercise, onAllTestsPassed }: CodeSandboxProps) {
   // HTML/CSS iframe state
   const [previewHtml, setPreviewHtml] = useState(exercise.starterCode);
   const [htmlRunNonce, setHtmlRunNonce] = useState(1);
+  const [htmlRunId, setHtmlRunId] = useState(() => `init_${Date.now()}`);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
-  const activeRunIdRef = useRef<string>('');
+  const activeRunIdRef = useRef<string>(htmlRunId);
   const pendingCheckRef = useRef<boolean>(false);
+  const previewTimerRef = useRef<number | null>(null);
+  const htmlTimeoutRef = useRef<number | null>(null);
 
   // Worker refs for JS & Python
   const workerRef = useRef<Worker | null>(null);
   const timeoutRef = useRef<number | null>(null);
+
+  const clearHtmlTimers = useCallback(() => {
+    if (previewTimerRef.current !== null) {
+      window.clearTimeout(previewTimerRef.current);
+      previewTimerRef.current = null;
+    }
+    if (htmlTimeoutRef.current !== null) {
+      window.clearTimeout(htmlTimeoutRef.current);
+      htmlTimeoutRef.current = null;
+    }
+  }, []);
 
   const cleanupWorker = useCallback(() => {
     if (timeoutRef.current !== null) {
@@ -131,8 +129,9 @@ export function CodeSandbox({ exercise, onAllTestsPassed }: CodeSandboxProps) {
   useEffect(() => {
     return () => {
       cleanupWorker();
+      clearHtmlTimers();
     };
-  }, [cleanupWorker]);
+  }, [cleanupWorker, clearHtmlTimers]);
 
   // Listen for HTML/CSS sandbox iframe postMessage results
   useEffect(() => {
@@ -144,9 +143,16 @@ export function CodeSandbox({ exercise, onAllTestsPassed }: CodeSandboxProps) {
       if (!data || data.source !== 'pupupy-html-sandbox') return;
       if (data.runId !== activeRunIdRef.current) return;
 
+      if (htmlTimeoutRef.current !== null) {
+        window.clearTimeout(htmlTimeoutRef.current);
+        htmlTimeoutRef.current = null;
+      }
+
       const results: TestRunResult[] = Array.isArray(data.results) ? data.results : [];
+      const shouldRecordResults = pendingCheckRef.current;
+      pendingCheckRef.current = false;
       setIsRunning(false);
-      if (pendingCheckRef.current) {
+      if (shouldRecordResults) {
         setTestResults(results);
         setHasCheckedTests(true);
         if (results.length > 0 && results.every((r) => r.passed)) {
@@ -159,16 +165,27 @@ export function CodeSandbox({ exercise, onAllTestsPassed }: CodeSandboxProps) {
     return () => window.removeEventListener('message', handleMessage);
   }, [exercise.language, onAllTestsPassed]);
 
-  // Debounced live preview for HTML/CSS without showing test badges until checked
+  // Debounced live preview for HTML/CSS without clobbering active test runs
   useEffect(() => {
     if (exercise.language !== 'HTML_CSS') return;
-    const timer = window.setTimeout(() => {
-      const nextId = `preview_${Date.now()}`;
+    if (previewTimerRef.current !== null) {
+      window.clearTimeout(previewTimerRef.current);
+    }
+    previewTimerRef.current = window.setTimeout(() => {
+      previewTimerRef.current = null;
+      if (pendingCheckRef.current) return;
+      const nextId = `preview_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
       activeRunIdRef.current = nextId;
       pendingCheckRef.current = false;
+      setHtmlRunId(nextId);
       setPreviewHtml(code);
     }, 350);
-    return () => window.clearTimeout(timer);
+    return () => {
+      if (previewTimerRef.current !== null) {
+        window.clearTimeout(previewTimerRef.current);
+        previewTimerRef.current = null;
+      }
+    };
   }, [code, exercise.language]);
 
   const executeSandbox = useCallback(
@@ -180,12 +197,22 @@ export function CodeSandbox({ exercise, onAllTestsPassed }: CodeSandboxProps) {
       }
 
       if (exercise.language === 'HTML_CSS') {
+        clearHtmlTimers();
         const nextId = `html_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
         activeRunIdRef.current = nextId;
         pendingCheckRef.current = evaluateTests;
+        setHtmlRunId(nextId);
         setIsRunning(evaluateTests);
         setPreviewHtml(code);
         setHtmlRunNonce((n) => n + 1);
+        if (evaluateTests) {
+          htmlTimeoutRef.current = window.setTimeout(() => {
+            htmlTimeoutRef.current = null;
+            pendingCheckRef.current = false;
+            setIsRunning(false);
+            setRuntimeError('HTML sandbox evaluation timed out. Please try running the tests again.');
+          }, 4000);
+        }
         return;
       }
 
@@ -265,10 +292,12 @@ export function CodeSandbox({ exercise, onAllTestsPassed }: CodeSandboxProps) {
         tests: evaluateTests ? exercise.tests : [],
       });
     },
-    [code, exercise.language, exercise.tests, cleanupWorker, onAllTestsPassed]
+    [code, exercise.language, exercise.tests, cleanupWorker, clearHtmlTimers, onAllTestsPassed]
   );
 
   const handleReset = () => {
+    clearHtmlTimers();
+    setIsRunning(false);
     setCode(exercise.starterCode);
     setSolutionLoaded(false);
     setTestResults(null);
@@ -279,17 +308,28 @@ export function CodeSandbox({ exercise, onAllTestsPassed }: CodeSandboxProps) {
       const nextId = `reset_${Date.now()}`;
       activeRunIdRef.current = nextId;
       pendingCheckRef.current = false;
+      setHtmlRunId(nextId);
       setPreviewHtml(exercise.starterCode);
       setHtmlRunNonce((n) => n + 1);
     }
   };
 
   const handleLoadSolution = () => {
+    clearHtmlTimers();
+    setIsRunning(false);
     setCode(exercise.solutionCode);
     setSolutionLoaded(true);
     setTestResults(null);
     setHasCheckedTests(false);
     setRuntimeError(null);
+    if (exercise.language === 'HTML_CSS') {
+      const nextId = `sol_${Date.now()}`;
+      activeRunIdRef.current = nextId;
+      pendingCheckRef.current = false;
+      setHtmlRunId(nextId);
+      setPreviewHtml(exercise.solutionCode);
+      setHtmlRunNonce((n) => n + 1);
+    }
   };
 
   const allPassed =
@@ -300,7 +340,6 @@ export function CodeSandbox({ exercise, onAllTestsPassed }: CodeSandboxProps) {
 
   const passedCount = testResults ? testResults.filter((r) => r.passed).length : 0;
 
-  const htmlRunId = activeRunIdRef.current || `init_${htmlRunNonce}`;
   const htmlSrcDoc =
     exercise.language === 'HTML_CSS'
       ? buildHtmlSrcDoc(previewHtml, exercise.tests, htmlRunId)
